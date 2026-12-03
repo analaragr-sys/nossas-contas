@@ -384,7 +384,7 @@
 
         table {
             width: 100%;
-            min-width: 1120px;
+            min-width: 1140px;
             table-layout: fixed;
             border-collapse: collapse;
             text-align: left;
@@ -508,6 +508,7 @@
 
         .modo-boleto { background-color: var(--lally-bg); color: var(--lally-accent); }
         .modo-pix { background-color: var(--mint-bg); color: var(--mint); }
+        .modo-debito { background-color: var(--drew-bg); color: var(--drew-accent); }
         .modo-transf { background-color: var(--gold-bg); color: var(--gold); }
 
         .envio-ok { background-color: var(--drew-bg); color: var(--drew-accent); }
@@ -809,6 +810,7 @@
                 <option value="TODOS" id="optModoTodos">Forma: Todas</option>
                 <option value="Boleto" id="optModoBoleto">📄 Boleto</option>
                 <option value="Pix" id="optModoPix">💠 Pix</option>
+                <option value="DebitoAuto" id="optModoDebito">🔄 Débito Auto</option>
                 <option value="Transferencia" id="optModoTransf">🏦 Transferência</option>
             </select>
             <select id="filtroEnvio" class="filter-select" onchange="renderizarTabela()">
@@ -832,8 +834,8 @@
                 <col style="width: 120px;">
                 <col style="width: 96px;">
                 <col style="width: 170px;">
-                <col style="width: 126px;">
-                <col style="width: 138px;">
+                <col style="width: 124px;">
+                <col style="width: 146px;">
                 <col style="width: 102px;">
                 <col style="width: 132px;">
                 <col style="width: 122px;">
@@ -938,6 +940,7 @@
             optModoTodos: "Forma: Todas",
             optModoBoleto: "📄 Boleto",
             optModoPix: "💠 Pix",
+            optModoDebito: "🔄 Débito Auto",
             optModoTransf: "🏦 Transferência",
             optEnvioTodos: "Envio Andrew: Todos",
             optEnvioOk: "Já Enviou",
@@ -961,6 +964,7 @@
             rowEntrada: "💰 Entrada",
             modoBoleto: "📄 Boleto",
             modoPix: "💠 Pix",
+            modoDebito: "🔄 Débito Auto",
             modoTransf: "🏦 Transferência",
             envioSim: "Enviado",
             envioNao: "⏳ Falta enviar",
@@ -1031,6 +1035,7 @@
             optModoTodos: "Method: All",
             optModoBoleto: "📄 Boleto",
             optModoPix: "💠 Pix",
+            optModoDebito: "🔄 Auto-Debit",
             optModoTransf: "🏦 Bank Transfer",
             optEnvioTodos: "Andrew Transfer: All",
             optEnvioOk: "Sent",
@@ -1054,6 +1059,7 @@
             rowEntrada: "💰 Income",
             modoBoleto: "📄 Boleto",
             modoPix: "💠 Pix",
+            modoDebito: "🔄 Auto-Debit",
             modoTransf: "🏦 Transfer",
             envioSim: "Sent",
             envioNao: "⏳ Not sent",
@@ -1162,6 +1168,7 @@
         document.getElementById("optModoTodos").innerText = t("optModoTodos");
         document.getElementById("optModoBoleto").innerText = t("optModoBoleto");
         document.getElementById("optModoPix").innerText = t("optModoPix");
+        document.getElementById("optModoDebito").innerText = t("optModoDebito");
         document.getElementById("optModoTransf").innerText = t("optModoTransf");
         document.getElementById("optEnvioTodos").innerText = t("optEnvioTodos");
         document.getElementById("optEnvioOk").innerText = t("optEnvioOk");
@@ -1220,6 +1227,7 @@
 
         const totalBoleto = despesasMes.filter(r => normalizarModoPagamento(r.divisao, "Despesa") === "Boleto").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
         const totalPix = despesasMes.filter(r => normalizarModoPagamento(r.divisao, "Despesa") === "Pix").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const totalDebito = despesasMes.filter(r => normalizarModoPagamento(r.divisao, "Despesa") === "DebitoAuto").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
 
         const todosMeses = Array.from(new Set(registros.filter(r => (r.tipo || "Despesa") === "Despesa").map(obterMesAnoItem).filter(Boolean))).sort();
         const idxAtual = todosMeses.indexOf(mesAlvo);
@@ -1255,11 +1263,14 @@
 
         let html = "";
 
+        const resumoMetodosPt = `<strong>${formatarMoeda(totalBoleto)}</strong> via Boleto, <strong>${formatarMoeda(totalPix)}</strong> via Pix${totalDebito > 0 ? ` e <strong>${formatarMoeda(totalDebito)}</strong> em Débito Automático` : ""}`;
+        const resumoMetodosEn = `<strong>${formatarMoeda(totalBoleto)}</strong> via Boleto, <strong>${formatarMoeda(totalPix)}</strong> via Pix${totalDebito > 0 ? `, and <strong>${formatarMoeda(totalDebito)}</strong> via Auto-Debit` : ""}`;
+
         html += `<div class="ai-section">
             <h3>${isEn ? "1. Overview & Transfers" : "1. Panorama Geral & Repasses"}</h3>
             <p>${isEn
-                ? `In <strong>${nomeMes}</strong>, total household expenses reached <strong>${formatarMoeda(totalMes)}</strong> across ${despesasMes.length} items (<strong>${formatarMoeda(totalBoleto)}</strong> via Boleto and <strong>${formatarMoeda(totalPix)}</strong> via Pix). `
-                : `Em <strong>${nomeMes}</strong>, o total das despesas somou <strong>${formatarMoeda(totalMes)}</strong> distribuídos em ${despesasMes.length} lançamentos (<strong>${formatarMoeda(totalBoleto)}</strong> via Boleto e <strong>${formatarMoeda(totalPix)}</strong> via Pix). `
+                ? `In <strong>${nomeMes}</strong>, total household expenses reached <strong>${formatarMoeda(totalMes)}</strong> across ${despesasMes.length} items (${resumoMetodosEn}). `
+                : `Em <strong>${nomeMes}</strong>, o total das despesas somou <strong>${formatarMoeda(totalMes)}</strong> distribuídos em ${despesasMes.length} lançamentos (${resumoMetodosPt}). `
             }${faltaEnviar <= 0.01 && faltaPagar <= 0.01
                 ? (isEn ? "Andrew has already transferred 100% of the funds and Lally has settled every bill." : "O Andrew já enviou 100% dos valores e todas as contas já foram quitadas pela Lally.")
                 : (isEn
@@ -1459,7 +1470,16 @@
         if (tipo === "Receita") {
             return valor === "Pix" ? "Pix" : "Transferencia";
         }
-        return valor === "Pix" ? "Pix" : "Boleto";
+        if (valor === "Pix") return "Pix";
+        if (valor === "DebitoAuto") return "DebitoAuto";
+        return "Boleto";
+    }
+
+    function obterClasseModo(modoAtual) {
+        if (modoAtual === "Pix") return "modo-pix";
+        if (modoAtual === "DebitoAuto") return "modo-debito";
+        if (modoAtual === "Transferencia") return "modo-transf";
+        return "modo-boleto";
     }
 
     function isLinhaTravada(item) {
@@ -1609,6 +1629,7 @@
 
             const farol = calcularFarol(item);
             const desabilitarCampos = travada ? "disabled" : "";
+            const classeModo = obterClasseModo(modoAtual);
 
             tr.innerHTML = `
                 <td>
@@ -1636,13 +1657,14 @@
                 </td>
                 <td>
                     ${tipo === "Receita"
-                        ? `<select class="badge-select ${modoAtual === 'Pix' ? 'modo-pix' : 'modo-transf'}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'divisao', this.value)">
+                        ? `<select class="badge-select ${classeModo}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'divisao', this.value)">
                             <option value="Transferencia" ${modoAtual === 'Transferencia' ? 'selected' : ''}>${t("modoTransf")}</option>
                             <option value="Pix" ${modoAtual === 'Pix' ? 'selected' : ''}>${t("modoPix")}</option>
                            </select>`
-                        : `<select class="badge-select ${modoAtual === 'Pix' ? 'modo-pix' : 'modo-boleto'}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'divisao', this.value)">
+                        : `<select class="badge-select ${classeModo}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'divisao', this.value)">
                             <option value="Boleto" ${modoAtual === 'Boleto' ? 'selected' : ''}>${t("modoBoleto")}</option>
                             <option value="Pix" ${modoAtual === 'Pix' ? 'selected' : ''}>${t("modoPix")}</option>
+                            <option value="DebitoAuto" ${modoAtual === 'DebitoAuto' ? 'selected' : ''}>${t("modoDebito")}</option>
                            </select>`
                     }
                 </td>
