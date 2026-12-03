@@ -106,7 +106,7 @@
         }
 
         .container {
-            max-width: 1320px;
+            max-width: 1340px;
             margin: 0 auto;
             display: none;
         }
@@ -115,11 +115,11 @@
             background: linear-gradient(135deg, #161b29 0%, #1c2033 100%);
             border: 1px solid var(--border);
             border-radius: 20px;
-            padding: 22px 26px;
-            margin-bottom: 24px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
         }
 
@@ -144,7 +144,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            padding-top: 16px;
+            padding-top: 14px;
             border-top: 1px solid rgba(42, 50, 74, 0.75);
         }
 
@@ -156,7 +156,7 @@
         }
 
         .title-group h1 {
-            font-size: 25px;
+            font-size: 24px;
             font-weight: 800;
             color: var(--text-main);
             display: flex;
@@ -179,8 +179,8 @@
 
         .title-group p {
             color: var(--text-muted);
-            font-size: 13.5px;
-            margin-top: 6px;
+            font-size: 13px;
+            margin-top: 4px;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -300,50 +300,101 @@
             background-color: rgba(251, 191, 36, 0.22);
         }
 
+        /* Sistema de Gavetas (Cards Retráteis) */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 14px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+            align-items: start;
         }
 
-        .kpi-card {
+        .kpi-drawer {
             background-color: var(--bg-card);
             border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 18px;
+            border-radius: 16px;
+            padding: 15px 17px;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.22s ease;
+            user-select: none;
         }
 
-        .kpi-card span {
-            font-size: 11.5px;
+        .kpi-drawer:hover {
+            border-color: rgba(125, 211, 252, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .kpi-drawer.aberta {
+            background-color: #191f30;
+            border-color: var(--lally-accent);
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .drawer-header span {
+            font-size: 11px;
             color: var(--text-muted);
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.5px;
         }
 
-        .kpi-card h2 {
-            font-size: 22px;
-            margin-top: 8px;
+        .drawer-arrow {
+            font-size: 11px;
+            color: var(--text-muted);
+            transition: transform 0.25s ease;
+        }
+
+        .kpi-drawer.aberta .drawer-arrow {
+            transform: rotate(180deg);
+            color: var(--lally-accent);
+        }
+
+        .kpi-drawer h2 {
+            font-size: 20px;
+            margin-top: 6px;
             font-weight: 800;
         }
 
-        .kpi-card small {
-            display: block;
-            margin-top: 6px;
+        .drawer-content {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.25);
             font-size: 12px;
             color: var(--text-muted);
+            line-height: 1.45;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .kpi-drawer.aberta .drawer-content {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .card-destaque {
             background: linear-gradient(135deg, #171e30 0%, #211a33 100%);
-            border: 1px solid rgba(192, 132, 252, 0.4);
+            border-color: rgba(192, 132, 252, 0.35);
         }
 
         .card-saldo {
             background: linear-gradient(135deg, #122126 0%, #151926 100%);
-            border: 1px solid rgba(52, 211, 153, 0.4);
+            border-color: rgba(52, 211, 153, 0.35);
+        }
+
+        .card-cofrinho {
+            background: linear-gradient(135deg, #241f14 0%, #151926 100%);
+            border-color: rgba(251, 191, 36, 0.35);
         }
 
         .toolbar {
@@ -798,31 +849,60 @@
         </div>
     </header>
 
+    <!-- Gavetas Retráteis -->
     <div class="kpi-grid">
-        <div class="kpi-card">
-            <span id="lblTotalContas">Total das Contas</span>
+        <div class="kpi-drawer" onclick="toggleGaveta(this)">
+            <div class="drawer-header">
+                <span id="lblTotalContas">Total das Contas</span>
+                <span class="drawer-arrow">▾</span>
+            </div>
             <h2 id="totalContas" style="color: var(--text-main);">R$ 0,00</h2>
-            <small id="subTotalContas">0 despesa(s) no período</small>
+            <div class="drawer-content" id="subTotalContas">0 despesa(s) no período</div>
         </div>
-        <div class="kpi-card">
-            <span id="lblAndrewEnviou">🇺🇸 Andrew Já Enviou</span>
+
+        <div class="kpi-drawer" onclick="toggleGaveta(this)">
+            <div class="drawer-header">
+                <span id="lblAndrewEnviou">🇺🇸 Andrew Já Enviou</span>
+                <span class="drawer-arrow">▾</span>
+            </div>
             <h2 id="totalAndrewEnviou" style="color: var(--drew-accent);">R$ 0,00</h2>
-            <small id="subAndrewEnviou">Valores já transferidos pelo Andrew</small>
+            <div class="drawer-content" id="subAndrewEnviou">Valores já transferidos pelo Andrew</div>
         </div>
-        <div class="kpi-card card-destaque">
-            <span id="lblFaltaAndrew">⏳ Falta Andrew Enviar</span>
+
+        <div class="kpi-drawer card-destaque" onclick="toggleGaveta(this)">
+            <div class="drawer-header">
+                <span id="lblFaltaAndrew">⏳ Falta Andrew Enviar</span>
+                <span class="drawer-arrow">▾</span>
+            </div>
             <h2 id="faltaAndrewEnviar" style="color: var(--gold);">R$ 0,00</h2>
-            <small id="subFaltaAndrew">100% custeado pelo Andrew • Pendente de envio</small>
+            <div class="drawer-content" id="subFaltaAndrew">100% custeado pelo Andrew • Pendente de envio</div>
         </div>
-        <div class="kpi-card">
-            <span id="lblFaltaPagar">🇧🇷 Falta Lally Pagar</span>
+
+        <div class="kpi-drawer" onclick="toggleGaveta(this)">
+            <div class="drawer-header">
+                <span id="lblFaltaPagar">🇧🇷 Falta Lally Pagar</span>
+                <span class="drawer-arrow">▾</span>
+            </div>
             <h2 id="faltaLallyPagar" style="color: var(--crimson);">R$ 0,00</h2>
-            <small id="subFaltaPagar">Contas ainda em aberto</small>
+            <div class="drawer-content" id="subFaltaPagar">Contas ainda em aberto</div>
         </div>
-        <div class="kpi-card card-saldo" id="cardSaldo">
-            <span id="lblSaldo">💰 Saldo</span>
+
+        <div class="kpi-drawer card-saldo" id="cardSaldo" onclick="toggleGaveta(this)">
+            <div class="drawer-header">
+                <span id="lblSaldo">💰 Saldo</span>
+                <span class="drawer-arrow">▾</span>
+            </div>
             <h2 id="valorSaldo" style="color: var(--mint);">R$ 0,00</h2>
-            <small id="subSaldo">Entradas recebidas − saídas</small>
+            <div class="drawer-content" id="subSaldo">Entradas recebidas − saídas</div>
+        </div>
+
+        <div class="kpi-drawer card-cofrinho" onclick="toggleGaveta(this)">
+            <div class="drawer-header">
+                <span id="lblCofrinho">🐷 Cofrinho 115%</span>
+                <span class="drawer-arrow">▾</span>
+            </div>
+            <h2 id="totalCofrinho" style="color: var(--gold);">R$ 0,00</h2>
+            <div class="drawer-content" id="subCofrinho">Aplicado: R$ 0,00 (+R$ 0,00 CDI)</div>
         </div>
     </div>
 
@@ -921,6 +1001,10 @@
 
     const TAXA_CDI_ANUAL = 14.65;
 
+    function toggleGaveta(el) {
+        el.classList.toggle("aberta");
+    }
+
     function contarDiasUteis(dataInicioStr) {
         if (!dataInicioStr || dataInicioStr.length < 10) return 0;
         const [ano, mes, dia] = dataInicioStr.split("-").map(Number);
@@ -986,18 +1070,20 @@
             statusErrCreate: "Erro ao criar linha",
             statusErrRemove: "Erro ao remover",
             lblTotalContas: "Total das Contas",
-            subTotalContas: (qtd) => `${qtd} despesa(s) no período`,
+            subTotalContas: (qtd) => `${qtd} despesa(s) registrada(s) no período.`,
             lblAndrewEnviou: "🇺🇸 Andrew Já Enviou",
-            subAndrewEnviou: "Valores já transferidos pelo Andrew",
+            subAndrewEnviou: "Valores já transferidos pelo Andrew.",
             lblFaltaAndrew: "⏳ Falta Andrew Enviar",
-            subFaltaAndrew: "100% custeado pelo Andrew • Pendente de envio",
+            subFaltaAndrew: "100% custeado pelo Andrew • Pendente de envio.",
             subTudoEnviado: "Andrew já enviou tudo do mês! ✦",
             lblFaltaPagar: "🇧🇷 Falta Lally Pagar",
-            subFaltaPagar: "Contas ainda em aberto",
+            subFaltaPagar: "Contas ainda em aberto para quitar.",
             subTudoPago: "Todas as contas quitadas! ✦",
             lblSaldo: "💰 Saldo",
-            subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai}`,
-            subSaldoNeg: (ent, sai) => `Saiu ${sai} vs. ${ent} que entrou`,
+            subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai} (pagas + cofrinho).`,
+            subSaldoNeg: (ent, sai) => `Saiu ${sai} vs. ${ent} que entrou.`,
+            lblCofrinho: "🐷 Cofrinho 115%",
+            subCofrinho: (base, rend) => `Aplicado: ${base} • Rendimento CDI: +${rend}`,
             subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
             searchPlaceholder: "🔍 Buscar lançamento, categoria...",
             optMesTodos: "Mês: Todos",
@@ -1088,18 +1174,20 @@
             statusErrCreate: "Error creating row",
             statusErrRemove: "Error deleting",
             lblTotalContas: "Total Bills",
-            subTotalContas: (qtd) => `${qtd} bill(s) in period`,
+            subTotalContas: (qtd) => `${qtd} bill(s) recorded in period.`,
             lblAndrewEnviou: "🇺🇸 Andrew Sent",
-            subAndrewEnviou: "Amounts already sent by Andrew",
+            subAndrewEnviou: "Amounts already sent by Andrew.",
             lblFaltaAndrew: "⏳ Andrew Remaining",
-            subFaltaAndrew: "100% funded by Andrew • Pending transfer",
+            subFaltaAndrew: "100% funded by Andrew • Pending transfer.",
             subTudoEnviado: "Andrew sent everything for this month! ✦",
             lblFaltaPagar: "🇧🇷 Lally Remaining to Pay",
-            subFaltaPagar: "Bills still unpaid",
+            subFaltaPagar: "Bills still unpaid.",
             subTudoPago: "All bills paid! ✦",
             lblSaldo: "💰 Balance",
-            subSaldoPos: (ent, sai) => `In ${ent} − out ${sai}`,
-            subSaldoNeg: (ent, sai) => `Out ${sai} vs. ${ent} in`,
+            subSaldoPos: (ent, sai) => `In ${ent} − out ${sai} (paid + stash).`,
+            subSaldoNeg: (ent, sai) => `Out ${sai} vs. ${ent} in.`,
+            lblCofrinho: "🐷 115% Stash",
+            subCofrinho: (base, rend) => `Principal: ${base} • CDI Yield: +${rend}`,
             subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
             searchPlaceholder: "🔍 Search item, category...",
             optMesTodos: "Month: All",
@@ -1239,6 +1327,7 @@
         document.getElementById("lblFaltaAndrew").innerText = t("lblFaltaAndrew");
         document.getElementById("lblFaltaPagar").innerText = t("lblFaltaPagar");
         document.getElementById("lblSaldo").innerText = t("lblSaldo");
+        document.getElementById("lblCofrinho").innerText = t("lblCofrinho");
         document.getElementById("campoBusca").placeholder = t("searchPlaceholder");
         document.getElementById("optModoTodos").innerText = t("optModoTodos");
         document.getElementById("optModoBoleto").innerText = t("optModoBoleto");
@@ -1619,6 +1708,7 @@
         let qtdDespesas = 0;
         let entradasDisponiveis = 0;
         let guardadoCofrinho = 0;
+        let totalCofrinhoComCdi = 0;
         let despesasPagas = 0;
         let andrewJaEnviou = 0;
         let faltaAndrewEnviar = 0;
@@ -1632,6 +1722,7 @@
                 if (item.divisao === "Cofrinho115") {
                     if (item.status === "Pago") {
                         guardadoCofrinho += val;
+                        totalCofrinhoComCdi += calcularRendimentoCofrinho(val, item.vencimento || item.data).total;
                     }
                 } else if (item.status === "Pago") {
                     entradasDisponiveis += val;
@@ -1656,6 +1747,7 @@
 
         const totalSaidasCaixa = despesasPagas + guardadoCofrinho;
         const saldoEmConta = entradasDisponiveis - totalSaidasCaixa;
+        const rendimentoCofrinho = totalCofrinhoComCdi - guardadoCofrinho;
 
         document.getElementById("totalContas").innerText = formatarMoeda(totalContas);
         document.getElementById("subTotalContas").innerText = t("subTotalContas")(qtdDespesas);
@@ -1685,6 +1777,9 @@
             cardSaldo.style.borderColor = "rgba(52, 211, 153, 0.45)";
             document.getElementById("subSaldo").innerText = t("subSaldoPos")(formatarMoeda(entradasDisponiveis), formatarMoeda(totalSaidasCaixa));
         }
+
+        document.getElementById("totalCofrinho").innerText = formatarMoeda(totalCofrinhoComCdi);
+        document.getElementById("subCofrinho").innerText = t("subCofrinho")(formatarMoeda(guardadoCofrinho), formatarMoeda(rendimentoCofrinho));
     }
 
     function escaparHtml(str) {
