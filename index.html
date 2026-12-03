@@ -444,13 +444,13 @@
             min-width: 1200px;
             table-layout: fixed;
             border-collapse: collapse;
-            text-align: left;
+            text-align: center;
         }
 
         th, td {
-            padding: 12px 10px;
+            padding: 12px 8px;
             vertical-align: middle;
-            text-align: left;
+            text-align: center;
         }
 
         th {
@@ -462,15 +462,6 @@
             letter-spacing: 0.7px;
             border-bottom: 1px solid var(--border);
             white-space: nowrap;
-        }
-
-        th:first-child, td:first-child {
-            padding-left: 16px;
-        }
-
-        th:last-child, td:last-child {
-            padding-right: 14px;
-            text-align: center;
         }
 
         td {
@@ -506,11 +497,10 @@
             color: var(--text-main);
             font-size: 13.5px;
             font-weight: 500;
-            padding: 6px 8px;
-            margin-left: -8px;
+            padding: 6px 6px;
             border-radius: 8px;
-            width: calc(100% + 8px);
-            text-align: left;
+            width: 100%;
+            text-align: center;
             transition: all 0.2s;
             color-scheme: dark;
         }
@@ -527,16 +517,15 @@
             font-size: 13.5px;
             font-weight: 500;
             line-height: 1.4;
-            padding: 6px 8px;
-            margin-left: -8px;
+            padding: 6px 6px;
             border-radius: 8px;
-            width: calc(100% + 8px);
+            width: 100%;
             resize: none;
             overflow: hidden;
             display: block;
             white-space: pre-wrap;
             word-break: break-word;
-            text-align: left;
+            text-align: center;
             transition: border-color 0.2s, background-color 0.2s;
         }
 
@@ -571,7 +560,7 @@
             font-weight: 700;
             color: var(--gold);
             margin-top: 3px;
-            text-align: left;
+            text-align: center;
             line-height: 1.25;
             font-variant-numeric: tabular-nums;
         }
@@ -585,7 +574,8 @@
             cursor: pointer;
             outline: none;
             max-width: 100%;
-            text-align: left;
+            text-align: center;
+            text-align-last: center;
         }
 
         .badge-select:disabled {
@@ -628,6 +618,7 @@
         .prazo-badge {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 5px;
             padding: 5px 10px;
             border-radius: 20px;
