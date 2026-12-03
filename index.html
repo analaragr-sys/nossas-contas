@@ -360,6 +360,7 @@
             font-size: 20px;
             margin-top: 6px;
             font-weight: 800;
+            font-variant-numeric: tabular-nums;
         }
 
         .drawer-content {
@@ -440,15 +441,16 @@
 
         table {
             width: 100%;
-            min-width: 1160px;
+            min-width: 1200px;
             table-layout: fixed;
             border-collapse: collapse;
             text-align: left;
         }
 
         th, td {
-            padding: 11px 8px;
+            padding: 12px 10px;
             vertical-align: middle;
+            text-align: left;
         }
 
         th {
@@ -460,6 +462,15 @@
             letter-spacing: 0.7px;
             border-bottom: 1px solid var(--border);
             white-space: nowrap;
+        }
+
+        th:first-child, td:first-child {
+            padding-left: 16px;
+        }
+
+        th:last-child, td:last-child {
+            padding-right: 14px;
+            text-align: center;
         }
 
         td {
@@ -499,8 +510,14 @@
             margin-left: -8px;
             border-radius: 8px;
             width: calc(100% + 8px);
+            text-align: left;
             transition: all 0.2s;
             color-scheme: dark;
+        }
+
+        .money-input {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.2px;
         }
 
         .cell-textarea {
@@ -519,6 +536,7 @@
             display: block;
             white-space: pre-wrap;
             word-break: break-word;
+            text-align: left;
             transition: border-color 0.2s, background-color 0.2s;
         }
 
@@ -552,8 +570,10 @@
             font-size: 11px;
             font-weight: 700;
             color: var(--gold);
-            margin-top: 2px;
+            margin-top: 3px;
+            text-align: left;
             line-height: 1.25;
+            font-variant-numeric: tabular-nums;
         }
 
         .badge-select {
@@ -565,6 +585,7 @@
             cursor: pointer;
             outline: none;
             max-width: 100%;
+            text-align: left;
         }
 
         .badge-select:disabled {
@@ -934,17 +955,17 @@
     <div class="table-wrapper">
         <table>
             <colgroup>
-                <col style="width: 72px;">
-                <col style="width: 106px;">
+                <col style="width: 82px;">
+                <col style="width: 112px;">
+                <col style="width: 126px;">
+                <col style="width: 102px;">
+                <col style="width: 162px;">
                 <col style="width: 120px;">
-                <col style="width: 96px;">
-                <col style="width: 164px;">
-                <col style="width: 118px;">
                 <col style="width: 158px;">
-                <col style="width: 124px;">
+                <col style="width: 138px;">
                 <col style="width: 128px;">
-                <col style="width: 122px;">
-                <col style="width: 38px;">
+                <col style="width: 124px;">
+                <col style="width: 40px;">
             </colgroup>
             <thead>
                 <tr>
@@ -1003,6 +1024,45 @@
 
     function toggleGaveta(el) {
         el.classList.toggle("aberta");
+    }
+
+    function parseValorContabil(texto) {
+        if (typeof texto === "number") return isNaN(texto) ? 0 : texto;
+        let limpo = String(texto || "").replace(/[^\d.,-]/g, "").trim();
+        if (!limpo) return 0;
+
+        const temVirgula = limpo.includes(",");
+        const temPonto = limpo.includes(".");
+
+        if (temVirgula && temPonto) {
+            if (limpo.lastIndexOf(",") > limpo.lastIndexOf(".")) {
+                limpo = limpo.replace(/\./g, "").replace(",", ".");
+            } else {
+                limpo = limpo.replace(/,/g, "");
+            }
+        } else if (temVirgula) {
+            limpo = limpo.replace(",", ".");
+        } else if (temPonto) {
+            const partes = limpo.split(".");
+            if (partes.length > 2 || (partes.length === 2 && partes[1].length === 3)) {
+                limpo = limpo.replace(/\./g, "");
+            }
+        }
+
+        const num = parseFloat(limpo);
+        return isNaN(num) ? 0 : Math.round(num * 100) / 100;
+    }
+
+    function aoFocarValor(input, valorAtual) {
+        const num = parseFloat(valorAtual) || 0;
+        input.value = num === 0 ? "" : num.toFixed(2).replace(".", ",");
+        input.select();
+    }
+
+    function aoSairValor(input, id) {
+        const num = parseValorContabil(input.value);
+        input.value = formatarMoeda(num);
+        editarCampo(id, "valor", num);
     }
 
     function contarDiasUteis(dataInicioStr) {
@@ -1590,7 +1650,8 @@
     }
 
     function formatarMoeda(valor) {
-        return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        const num = parseFloat(valor) || 0;
+        return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
     function obterDataHojeLocal() {
@@ -1894,7 +1955,7 @@
                     }
                 </td>
                 <td>
-                    <input type="number" step="0.01" class="cell-input ${valorNum === 0 ? 'valor-zerado' : ''}" ${desabilitarCampos} style="color: ${isCdi ? 'var(--gold)' : (tipo === 'Receita' ? 'var(--mint)' : 'var(--text-main)')}; font-weight: 700;" value="${valorNum}" onchange="editarCampo(${item.id}, 'valor', parseFloat(this.value) || 0)">
+                    <input type="text" inputmode="decimal" class="cell-input money-input ${valorNum === 0 ? 'valor-zerado' : ''}" ${desabilitarCampos} style="color: ${isCdi ? 'var(--gold)' : (tipo === 'Receita' ? 'var(--mint)' : 'var(--text-main)')}; font-weight: 700;" value="${formatarMoeda(valorNum)}" onfocus="aoFocarValor(this, ${valorNum})" onblur="aoSairValor(this, ${item.id})" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
                     ${subCdiHtml}
                 </td>
                 <td>
