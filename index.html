@@ -378,6 +378,37 @@
             display: block;
         }
 
+        .cofrinho-prev-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(251, 191, 36, 0.18);
+            font-size: 11.5px;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .cofrinho-prev-input {
+            width: 86px;
+            background: var(--bg-body);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: var(--gold);
+            padding: 4px 7px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            text-align: right;
+            outline: none;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cofrinho-prev-input:focus {
+            border-color: var(--gold);
+        }
+
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(-4px); }
             to { opacity: 1; transform: translateY(0); }
@@ -914,7 +945,13 @@
                 <span class="drawer-arrow">▾</span>
             </div>
             <h2 id="totalCofrinho" style="color: var(--gold);">R$ 0,00</h2>
-            <div class="drawer-content" id="subCofrinho">Aplicado: R$ 0,00 (+R$ 0,00 CDI)</div>
+            <div class="drawer-content">
+                <div id="subCofrinho">Aplicado: R$ 0,00 • Rendimento CDI: +R$ 0,00</div>
+                <div class="cofrinho-prev-row" onclick="event.stopPropagation()">
+                    <span id="lblSaldoAnteriorCofrinho">+ Saldo anterior (R$)</span>
+                    <input type="text" inputmode="decimal" id="inputSaldoAnteriorCofrinho" class="cofrinho-prev-input" value="0,00" onfocus="this.select()" onblur="salvarSaldoAnteriorCofrinho(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1012,6 +1049,16 @@
     let lang = idiomaSalvo || (navegadorIngles ? "en" : "pt");
 
     const TAXA_CDI_ANUAL = 14.65;
+    let saldoAnteriorCofrinho = parseFloat(localStorage.getItem("lally_cofrinho_anterior")) || 0;
+    document.getElementById("inputSaldoAnteriorCofrinho").value = saldoAnteriorCofrinho.toFixed(2).replace(".", ",");
+
+    function salvarSaldoAnteriorCofrinho(input) {
+        const num = parseValorContabil(input.value);
+        saldoAnteriorCofrinho = num;
+        localStorage.setItem("lally_cofrinho_anterior", String(num));
+        input.value = num.toFixed(2).replace(".", ",");
+        renderizarTabela();
+    }
 
     function toggleGaveta(el) {
         el.classList.toggle("aberta");
@@ -1131,10 +1178,11 @@
             subFaltaPagar: "Contas ainda em aberto para quitar.",
             subTudoPago: "Todas as contas quitadas! ✦",
             lblSaldo: "💰 Saldo",
-            subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai} (pagas + aportes no cofrinho).`,
+            subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai} (pagas + cofrinho).`,
             subSaldoNeg: (ent, sai) => `Saiu ${sai} vs. ${ent} que entrou.`,
             lblCofrinho: "🐷 Cofrinho 115%",
-            subCofrinho: (base, rend) => `Aplicado: ${base} • Rendimento CDI: +${rend}`,
+            subCofrinho: (base, rend) => `Guardado no mês: ${base} • CDI: +${rend}`,
+            lblSaldoAnteriorCofrinho: "+ Saldo anterior (R$)",
             subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
             searchPlaceholder: "🔍 Buscar lançamento, categoria...",
             optMesTodos: "Mês: Todos",
@@ -1235,10 +1283,11 @@
             subFaltaPagar: "Bills still unpaid.",
             subTudoPago: "All bills paid! ✦",
             lblSaldo: "💰 Balance",
-            subSaldoPos: (ent, sai) => `In ${ent} − out ${sai} (paid + stash deposits).`,
+            subSaldoPos: (ent, sai) => `In ${ent} − out ${sai} (paid + stash).`,
             subSaldoNeg: (ent, sai) => `Out ${sai} vs. ${ent} in.`,
             lblCofrinho: "🐷 115% Stash",
-            subCofrinho: (base, rend) => `Principal: ${base} • CDI Yield: +${rend}`,
+            subCofrinho: (base, rend) => `Saved this month: ${base} • CDI: +${rend}`,
+            lblSaldoAnteriorCofrinho: "+ Prior balance (R$)",
             subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
             searchPlaceholder: "🔍 Search item, category...",
             optMesTodos: "Month: All",
@@ -1379,6 +1428,7 @@
         document.getElementById("lblFaltaPagar").innerText = t("lblFaltaPagar");
         document.getElementById("lblSaldo").innerText = t("lblSaldo");
         document.getElementById("lblCofrinho").innerText = t("lblCofrinho");
+        document.getElementById("lblSaldoAnteriorCofrinho").innerText = t("lblSaldoAnteriorCofrinho");
         document.getElementById("campoBusca").placeholder = t("searchPlaceholder");
         document.getElementById("optModoTodos").innerText = t("optModoTodos");
         document.getElementById("optModoBoleto").innerText = t("optModoBoleto");
@@ -1438,7 +1488,7 @@
         const faltaPagar = totalMes - totalPago;
 
         const baseCdi = entradasCdiMes.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
-        const totalCdi = entradasCdiMes.reduce((acc, r) => acc + calcularRendimentoCofrinho(r.valor, r.vencimento || r.data).total, 0);
+        const totalCdi = entradasCdiMes.reduce((acc, r) => acc + calcularRendimentoCofrinho(r.valor, r.vencimento || r.data).total, 0) + saldoAnteriorCofrinho;
 
         const fixas = despesasMes.filter(r => r.fixa);
         const avulsas = despesasMes.filter(r => !r.fixa);
@@ -1498,8 +1548,8 @@
                     : `Até o momento, o Andrew já transferiu <strong>${formatarMoeda(totalEnviado)}</strong> (${faltaEnviar > 0.01 ? `faltam <strong>${formatarMoeda(faltaEnviar)}</strong>` : "envio 100% concluído"}) e restam <strong>${formatarMoeda(faltaPagar)}</strong> em aberto para pagamento.`)
             }${baseCdi > 0
                 ? (isEn
-                    ? ` Additionally, <strong>${formatarMoeda(baseCdi)}</strong> was saved in the 115% CDI stash (now at <strong>${formatarMoeda(totalCdi)}</strong> with yield).`
-                    : ` Além disso, <strong>${formatarMoeda(baseCdi)}</strong> foram guardados no cofrinho a 115% do CDI (saldo atualizado de <strong>${formatarMoeda(totalCdi)}</strong> com rendimento).`)
+                    ? ` Additionally, <strong>${formatarMoeda(baseCdi)}</strong> was saved in the 115% CDI stash (now at <strong>${formatarMoeda(totalCdi)}</strong> total).`
+                    : ` Além disso, <strong>${formatarMoeda(baseCdi)}</strong> foram guardados no cofrinho a 115% do CDI (saldo atualizado de <strong>${formatarMoeda(totalCdi)}</strong>).`)
                 : ""
             }</p>
         </div>`;
@@ -1759,8 +1809,7 @@
         let totalContas = 0;
         let qtdDespesas = 0;
         let entradasDisponiveis = 0;
-        let totalCofrinhoBase = 0;
-        let aportesCofrinhoMes = 0;
+        let guardadoCofrinhoMes = 0;
         let totalCofrinhoComCdi = 0;
         let despesasPagas = 0;
         let andrewJaEnviou = 0;
@@ -1774,13 +1823,8 @@
             if (tipo === "Receita") {
                 if (item.divisao === "Cofrinho115") {
                     if (item.status === "Pago") {
-                        totalCofrinhoBase += val;
+                        guardadoCofrinhoMes += val;
                         totalCofrinhoComCdi += calcularRendimentoCofrinho(val, item.vencimento || item.data).total;
-                        // Só abate do saldo da conta se for aporte novo (Andrew Enviou? = Enviado);
-                        // saldo que já estava no cofrinho antes (Falta enviar) não tira do saldo atual.
-                        if (item.andrew_enviou) {
-                            aportesCofrinhoMes += val;
-                        }
                     }
                 } else if (item.status === "Pago") {
                     entradasDisponiveis += val;
@@ -1803,9 +1847,10 @@
             }
         });
 
-        const totalSaidasCaixa = despesasPagas + aportesCofrinhoMes;
+        const totalSaidasCaixa = despesasPagas + guardadoCofrinhoMes;
         const saldoEmConta = entradasDisponiveis - totalSaidasCaixa;
-        const rendimentoCofrinho = totalCofrinhoComCdi - totalCofrinhoBase;
+        const rendimentoCofrinho = totalCofrinhoComCdi - guardadoCofrinhoMes;
+        const totalGeralCofrinho = totalCofrinhoComCdi + saldoAnteriorCofrinho;
 
         document.getElementById("totalContas").innerText = formatarMoeda(totalContas);
         document.getElementById("subTotalContas").innerText = t("subTotalContas")(qtdDespesas);
@@ -1836,8 +1881,8 @@
             document.getElementById("subSaldo").innerText = t("subSaldoPos")(formatarMoeda(entradasDisponiveis), formatarMoeda(totalSaidasCaixa));
         }
 
-        document.getElementById("totalCofrinho").innerText = formatarMoeda(totalCofrinhoComCdi);
-        document.getElementById("subCofrinho").innerText = t("subCofrinho")(formatarMoeda(totalCofrinhoBase), formatarMoeda(rendimentoCofrinho));
+        document.getElementById("totalCofrinho").innerText = formatarMoeda(totalGeralCofrinho);
+        document.getElementById("subCofrinho").innerText = t("subCofrinho")(formatarMoeda(guardadoCofrinhoMes), formatarMoeda(rendimentoCofrinho));
     }
 
     function escaparHtml(str) {
