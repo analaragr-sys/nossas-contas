@@ -822,7 +822,7 @@
         <div class="kpi-card card-saldo" id="cardSaldo">
             <span id="lblSaldo">💰 Saldo</span>
             <h2 id="valorSaldo" style="color: var(--mint);">R$ 0,00</h2>
-            <small id="subSaldo">Entradas recebidas − despesas pagas</small>
+            <small id="subSaldo">Entradas recebidas − saídas</small>
         </div>
     </div>
 
@@ -1618,6 +1618,7 @@
         let totalContas = 0;
         let qtdDespesas = 0;
         let entradasDisponiveis = 0;
+        let guardadoCofrinho = 0;
         let despesasPagas = 0;
         let andrewJaEnviou = 0;
         let faltaAndrewEnviar = 0;
@@ -1628,7 +1629,11 @@
             const tipo = item.tipo || "Despesa";
 
             if (tipo === "Receita") {
-                if (item.status === "Pago" && item.divisao !== "Cofrinho115") {
+                if (item.divisao === "Cofrinho115") {
+                    if (item.status === "Pago") {
+                        guardadoCofrinho += val;
+                    }
+                } else if (item.status === "Pago") {
                     entradasDisponiveis += val;
                 }
             } else {
@@ -1649,7 +1654,8 @@
             }
         });
 
-        const saldoEmConta = entradasDisponiveis - despesasPagas;
+        const totalSaidasCaixa = despesasPagas + guardadoCofrinho;
+        const saldoEmConta = entradasDisponiveis - totalSaidasCaixa;
 
         document.getElementById("totalContas").innerText = formatarMoeda(totalContas);
         document.getElementById("subTotalContas").innerText = t("subTotalContas")(qtdDespesas);
@@ -1673,11 +1679,11 @@
         if (saldoEmConta < -0.01) {
             elSaldo.style.color = "var(--crimson)";
             cardSaldo.style.borderColor = "rgba(244, 63, 94, 0.45)";
-            document.getElementById("subSaldo").innerText = t("subSaldoNeg")(formatarMoeda(entradasDisponiveis), formatarMoeda(despesasPagas));
+            document.getElementById("subSaldo").innerText = t("subSaldoNeg")(formatarMoeda(entradasDisponiveis), formatarMoeda(totalSaidasCaixa));
         } else {
             elSaldo.style.color = "var(--mint)";
             cardSaldo.style.borderColor = "rgba(52, 211, 153, 0.45)";
-            document.getElementById("subSaldo").innerText = t("subSaldoPos")(formatarMoeda(entradasDisponiveis), formatarMoeda(despesasPagas));
+            document.getElementById("subSaldo").innerText = t("subSaldoPos")(formatarMoeda(entradasDisponiveis), formatarMoeda(totalSaidasCaixa));
         }
     }
 
