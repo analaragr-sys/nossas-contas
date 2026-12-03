@@ -1131,7 +1131,7 @@
             subFaltaPagar: "Contas ainda em aberto para quitar.",
             subTudoPago: "Todas as contas quitadas! ✦",
             lblSaldo: "💰 Saldo",
-            subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai} (pagas + cofrinho).`,
+            subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai} (pagas + aportes no cofrinho).`,
             subSaldoNeg: (ent, sai) => `Saiu ${sai} vs. ${ent} que entrou.`,
             lblCofrinho: "🐷 Cofrinho 115%",
             subCofrinho: (base, rend) => `Aplicado: ${base} • Rendimento CDI: +${rend}`,
@@ -1235,7 +1235,7 @@
             subFaltaPagar: "Bills still unpaid.",
             subTudoPago: "All bills paid! ✦",
             lblSaldo: "💰 Balance",
-            subSaldoPos: (ent, sai) => `In ${ent} − out ${sai} (paid + stash).`,
+            subSaldoPos: (ent, sai) => `In ${ent} − out ${sai} (paid + stash deposits).`,
             subSaldoNeg: (ent, sai) => `Out ${sai} vs. ${ent} in.`,
             lblCofrinho: "🐷 115% Stash",
             subCofrinho: (base, rend) => `Principal: ${base} • CDI Yield: +${rend}`,
@@ -1759,7 +1759,8 @@
         let totalContas = 0;
         let qtdDespesas = 0;
         let entradasDisponiveis = 0;
-        let guardadoCofrinho = 0;
+        let totalCofrinhoBase = 0;
+        let aportesCofrinhoMes = 0;
         let totalCofrinhoComCdi = 0;
         let despesasPagas = 0;
         let andrewJaEnviou = 0;
@@ -1773,8 +1774,13 @@
             if (tipo === "Receita") {
                 if (item.divisao === "Cofrinho115") {
                     if (item.status === "Pago") {
-                        guardadoCofrinho += val;
+                        totalCofrinhoBase += val;
                         totalCofrinhoComCdi += calcularRendimentoCofrinho(val, item.vencimento || item.data).total;
+                        // Só abate do saldo da conta se for aporte novo (Andrew Enviou? = Enviado);
+                        // saldo que já estava no cofrinho antes (Falta enviar) não tira do saldo atual.
+                        if (item.andrew_enviou) {
+                            aportesCofrinhoMes += val;
+                        }
                     }
                 } else if (item.status === "Pago") {
                     entradasDisponiveis += val;
@@ -1797,9 +1803,9 @@
             }
         });
 
-        const totalSaidasCaixa = despesasPagas + guardadoCofrinho;
+        const totalSaidasCaixa = despesasPagas + aportesCofrinhoMes;
         const saldoEmConta = entradasDisponiveis - totalSaidasCaixa;
-        const rendimentoCofrinho = totalCofrinhoComCdi - guardadoCofrinho;
+        const rendimentoCofrinho = totalCofrinhoComCdi - totalCofrinhoBase;
 
         document.getElementById("totalContas").innerText = formatarMoeda(totalContas);
         document.getElementById("subTotalContas").innerText = t("subTotalContas")(qtdDespesas);
@@ -1831,7 +1837,7 @@
         }
 
         document.getElementById("totalCofrinho").innerText = formatarMoeda(totalCofrinhoComCdi);
-        document.getElementById("subCofrinho").innerText = t("subCofrinho")(formatarMoeda(guardadoCofrinho), formatarMoeda(rendimentoCofrinho));
+        document.getElementById("subCofrinho").innerText = t("subCofrinho")(formatarMoeda(totalCofrinhoBase), formatarMoeda(rendimentoCofrinho));
     }
 
     function escaparHtml(str) {
