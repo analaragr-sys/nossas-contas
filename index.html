@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lally & Drew">
     <meta name="theme-color" content="#0d0f17">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/26a1.png">
+    <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/26a1.png">
     <title>Lally & Drew ⚡ — Contas a Pagar</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
@@ -309,7 +313,6 @@
             background-color: rgba(251, 191, 36, 0.22);
         }
 
-        /* Sistema de Gavetas (Cards Retráteis) */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
@@ -710,9 +713,6 @@
             color: var(--text-muted);
         }
 
-        /* =========================================================
-           OTIMIZAÇÃO RESPONSIVA PARA CELULAR (iPhone, Pixel, Samsung, Motorola)
-           ========================================================= */
         @media (max-width: 768px) {
             body {
                 padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
@@ -782,7 +782,6 @@
                 min-height: 46px;
             }
 
-            /* Gavetas em 2 colunas no celular */
             .kpi-grid {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 9px;
@@ -811,7 +810,6 @@
                 margin-top: 4px;
             }
 
-            /* Barra de busca e filtros em grade no celular */
             .toolbar {
                 flex-direction: column;
                 align-items: stretch;
@@ -839,7 +837,6 @@
                 padding: 8px 10px;
             }
 
-            /* Transforma cada linha da tabela em um Card nativo para celular */
             .table-wrapper {
                 background: transparent;
                 border: none;
@@ -904,7 +901,6 @@
                 margin-bottom: 4px;
             }
 
-            /* Linha 1 do card: Fixa? + Tipo + Prazo + Lixeira */
             td.col-fixa {
                 grid-column: 1 / 2;
             }
@@ -935,7 +931,6 @@
                 margin-bottom: 0;
             }
 
-            /* Linha 2: Descrição (largura total) e Categoria */
             td.col-desc {
                 grid-column: 1 / 3;
             }
@@ -948,7 +943,6 @@
                 grid-column: 2 / 3;
             }
 
-            /* Linha 3: Valor (destaque) e Forma */
             td.col-valor {
                 grid-column: 1 / 2;
             }
@@ -957,7 +951,6 @@
                 grid-column: 2 / 3;
             }
 
-            /* Linha 4: Controles de status (Andrew Enviou? e Lally Pagou?) */
             td.col-andrew {
                 grid-column: 1 / 2;
             }
@@ -966,7 +959,6 @@
                 grid-column: 2 / 3;
             }
 
-            /* Campos com fonte >= 16px para evitar zoom automático no iPhone Safari */
             .cell-input,
             .cell-textarea {
                 font-size: 16px;
@@ -1014,7 +1006,6 @@
             }
         }
 
-        /* Modal do Relatório Narrativo da IA */
         .ai-modal-overlay {
             position: fixed;
             inset: 0;
@@ -1212,7 +1203,6 @@
         </div>
     </header>
 
-    <!-- Gavetas Retráteis -->
     <div class="kpi-grid">
         <div class="kpi-drawer" onclick="toggleGaveta(this)">
             <div class="drawer-header">
@@ -1339,7 +1329,6 @@
     </div>
 </div>
 
-<!-- Modal do Relatório Narrativo da IA -->
 <div class="ai-modal-overlay" id="aiModalOverlay" onclick="if(event.target===this) fecharResumoIA()">
     <div class="ai-modal-card">
         <div class="ai-modal-header">
