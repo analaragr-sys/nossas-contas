@@ -302,7 +302,7 @@
 
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
             gap: 14px;
             margin-bottom: 24px;
         }
@@ -339,6 +339,11 @@
         .card-destaque {
             background: linear-gradient(135deg, #171e30 0%, #211a33 100%);
             border: 1px solid rgba(192, 132, 252, 0.4);
+        }
+
+        .card-caixinha {
+            background: linear-gradient(135deg, #122126 0%, #151926 100%);
+            border: 1px solid rgba(52, 211, 153, 0.4);
         }
 
         .toolbar {
@@ -783,7 +788,7 @@
         <div class="kpi-card">
             <span id="lblTotalContas">Total das Contas</span>
             <h2 id="totalContas" style="color: var(--text-main);">R$ 0,00</h2>
-            <small id="subTotalContas">Entradas extras: R$ 0,00</small>
+            <small id="subTotalContas">Soma das despesas do período</small>
         </div>
         <div class="kpi-card">
             <span id="lblAndrewEnviou">🇺🇸 Andrew Já Enviou</span>
@@ -799,6 +804,11 @@
             <span id="lblFaltaPagar">🇧🇷 Falta Lally Pagar</span>
             <h2 id="faltaLallyPagar" style="color: var(--crimson);">R$ 0,00</h2>
             <small id="subFaltaPagar">Contas ainda em aberto</small>
+        </div>
+        <div class="kpi-card card-caixinha" id="cardCaixinha">
+            <span id="lblCaixinha">🐷 Caixinha / Sobra Real</span>
+            <h2 id="saldoCaixinha" style="color: var(--mint);">R$ 0,00</h2>
+            <small id="subCaixinha">Entradas recebidas − despesas pagas</small>
         </div>
     </div>
 
@@ -926,7 +936,7 @@
             statusErrCreate: "Erro ao criar linha",
             statusErrRemove: "Erro ao remover",
             lblTotalContas: "Total das Contas",
-            subTotalContas: (v) => `Entradas extras: ${v}`,
+            subTotalContas: (qtd) => `${qtd} despesa(s) no período`,
             lblAndrewEnviou: "🇺🇸 Andrew Já Enviou",
             subAndrewEnviou: "Valores já transferidos pelo Andrew",
             lblFaltaAndrew: "⏳ Falta Andrew Enviar",
@@ -935,6 +945,9 @@
             lblFaltaPagar: "🇧🇷 Falta Lally Pagar",
             subFaltaPagar: "Contas ainda em aberto",
             subTudoPago: "Todas as contas quitadas! ✦",
+            lblCaixinha: "🐷 Caixinha / Sobra Real",
+            subCaixinhaPos: (ent, pag) => `Entrou ${ent} − saiu ${pag}`,
+            subCaixinhaNeg: (ent, pag) => `Saiu ${pag} vs. ${ent} que entrou`,
             searchPlaceholder: "🔍 Buscar lançamento, categoria...",
             optMesTodos: "Mês: Todos",
             optModoTodos: "Forma: Todas",
@@ -1021,7 +1034,7 @@
             statusErrCreate: "Error creating row",
             statusErrRemove: "Error deleting",
             lblTotalContas: "Total Bills",
-            subTotalContas: (v) => `Extra income: ${v}`,
+            subTotalContas: (qtd) => `${qtd} bill(s) in period`,
             lblAndrewEnviou: "🇺🇸 Andrew Sent",
             subAndrewEnviou: "Amounts already sent by Andrew",
             lblFaltaAndrew: "⏳ Andrew Remaining",
@@ -1030,6 +1043,9 @@
             lblFaltaPagar: "🇧🇷 Lally Remaining to Pay",
             subFaltaPagar: "Bills still unpaid",
             subTudoPago: "All bills paid! ✦",
+            lblCaixinha: "🐷 Stash / Net Leftover",
+            subCaixinhaPos: (ent, pag) => `In ${ent} − paid ${pag}`,
+            subCaixinhaNeg: (ent, pag) => `Paid ${pag} vs. ${ent} in`,
             searchPlaceholder: "🔍 Search item, category...",
             optMesTodos: "Month: All",
             optModoTodos: "Method: All",
@@ -1164,6 +1180,7 @@
         document.getElementById("subAndrewEnviou").innerText = t("subAndrewEnviou");
         document.getElementById("lblFaltaAndrew").innerText = t("lblFaltaAndrew");
         document.getElementById("lblFaltaPagar").innerText = t("lblFaltaPagar");
+        document.getElementById("lblCaixinha").innerText = t("lblCaixinha");
         document.getElementById("campoBusca").placeholder = t("searchPlaceholder");
         document.getElementById("optModoTodos").innerText = t("optModoTodos");
         document.getElementById("optModoBoleto").innerText = t("optModoBoleto");
@@ -1526,7 +1543,9 @@
 
     function atualizarResumo(listaVisivel) {
         let totalContas = 0;
-        let totalEntradas = 0;
+        let qtdDespesas = 0;
+        let entradasRecebidas = 0;
+        let despesasPagas = 0;
         let andrewJaEnviou = 0;
         let faltaAndrewEnviar = 0;
         let faltaLallyPagar = 0;
@@ -1536,9 +1555,12 @@
             const tipo = item.tipo || "Despesa";
 
             if (tipo === "Receita") {
-                totalEntradas += val;
+                if (item.status === "Pago") {
+                    entradasRecebidas += val;
+                }
             } else {
                 totalContas += val;
+                qtdDespesas += 1;
 
                 if (item.andrew_enviou) {
                     andrewJaEnviou += val;
@@ -1546,14 +1568,18 @@
                     faltaAndrewEnviar += val;
                 }
 
-                if (item.status !== "Pago") {
+                if (item.status === "Pago") {
+                    despesasPagas += val;
+                } else {
                     faltaLallyPagar += val;
                 }
             }
         });
 
+        const sobraReal = entradasRecebidas - despesasPagas;
+
         document.getElementById("totalContas").innerText = formatarMoeda(totalContas);
-        document.getElementById("subTotalContas").innerText = t("subTotalContas")(formatarMoeda(totalEntradas));
+        document.getElementById("subTotalContas").innerText = t("subTotalContas")(qtdDespesas);
 
         document.getElementById("totalAndrewEnviou").innerText = formatarMoeda(andrewJaEnviou);
 
@@ -1566,6 +1592,20 @@
         elFaltaPagar.innerText = formatarMoeda(faltaLallyPagar);
         elFaltaPagar.style.color = faltaLallyPagar > 0.01 ? "var(--crimson)" : "var(--mint)";
         document.getElementById("subFaltaPagar").innerText = faltaLallyPagar > 0.01 ? t("subFaltaPagar") : t("subTudoPago");
+
+        const elCaixinha = document.getElementById("saldoCaixinha");
+        const cardCaixinha = document.getElementById("cardCaixinha");
+        elCaixinha.innerText = formatarMoeda(sobraReal);
+
+        if (sobraReal < -0.01) {
+            elCaixinha.style.color = "var(--crimson)";
+            cardCaixinha.style.borderColor = "rgba(244, 63, 94, 0.45)";
+            document.getElementById("subCaixinha").innerText = t("subCaixinhaNeg")(formatarMoeda(entradasRecebidas), formatarMoeda(despesasPagas));
+        } else {
+            elCaixinha.style.color = "var(--mint)";
+            cardCaixinha.style.borderColor = "rgba(52, 211, 153, 0.45)";
+            document.getElementById("subCaixinha").innerText = t("subCaixinhaPos")(formatarMoeda(entradasRecebidas), formatarMoeda(despesasPagas));
+        }
     }
 
     function escaparHtml(str) {
