@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lally & Drew ⚡ — Contas a Pagar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-body: #0d0f17;
+            --bg-card: #151926;
+            --bg-soft: #1c2233;
+            --border: #2a324a;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --lally-accent: #7dd3fc;
+            --lally-bg: rgba(125, 211, 252, 0.14);
+            --drew-accent: #c084fc;
+            --drew-bg: rgba(192, 132, 252, 0.14);
+            --gold: #fbbf24;
+            --gold-bg: rgba(251, 191, 36, 0.14);
+            --mint: #34d399;
+            --mint-bg: rgba(52, 211, 153, 0.14);
+            --crimson: #f43f5e;
+            --crimson-bg: rgba(244, 63, 94, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(125, 211, 252, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(192, 132, 252, 0.07) 0%, transparent 40%),
+                radial-gradient(#262e45 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 28px 28px;
+            color: var(--text-main);
+            padding: 32px 20px;
+            min-height: 100vh;
+        }
+
+        #lockScreen {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-body);
+            background-image: 
+                radial-gradient(circle at 50% 30%, rgba(192, 132, 252, 0.12) 0%, transparent 50%),
+                radial-gradient(#262e45 1px, transparent 1px);
+            background-size: 100% 100%, 28px 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+
+        .lock-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 34px 28px;
+            max-width: 390px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .lock-box h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .lock-box p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .lock-input {
+            width: 100%;
+            background: var(--bg-body);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        .lock-input:focus {
+            border-color: var(--lally-accent);
+        }
+
+        .lock-error {
+            color: var(--crimson);
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        header {
+            background: linear-gradient(135deg, #161b29 0%, #1c2033 100%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px 26px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .header-top-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .header-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(42, 50, 74, 0.75);
+        }
+
+        .actions-left, .actions-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .title-group h1 {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .tag-casal {
+            background: linear-gradient(135deg, rgba(125, 211, 252, 0.15), rgba(192, 132, 252, 0.15));
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .title-group p {
+            color: var(--text-muted);
+            font-size: 13.5px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--mint);
+            display: inline-block;
+            box-shadow: 0 0 8px var(--mint);
+        }
+
+        button {
+            border: none;
+            padding: 9px 15px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            color: #090d16;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        .btn-entrada {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            color: #062117;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(52, 211, 153, 0.25);
+        }
+
+        .btn-entrada:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        .btn-fixas {
+            background: linear-gradient(135deg, rgba(192, 132, 252, 0.22), rgba(125, 211, 252, 0.22));
+            color: var(--text-main);
+            border: 1px solid rgba(192, 132, 252, 0.45);
+        }
+
+        .btn-fixas:hover {
+            border-color: var(--drew-accent);
+            transform: translateY(-1px);
+        }
+
+        .btn-ai-unlocked {
+            background: linear-gradient(135deg, #c084fc 0%, #fbbf24 100%);
+            color: #090d16;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(192, 132, 252, 0.3);
+        }
+
+        .btn-ai-unlocked:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        .btn-ai-locked {
+            background-color: rgba(148, 163, 184, 0.08);
+            color: var(--text-muted);
+            border: 1px dashed rgba(148, 163, 184, 0.35);
+            cursor: not-allowed;
+            opacity: 0.82;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-soft);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: #252d44;
+            border-color: var(--gold);
+        }
+
+        .btn-logout {
+            background-color: rgba(244, 63, 94, 0.1);
+            color: #fda4af;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .btn-logout:hover {
+            background-color: rgba(244, 63, 94, 0.2);
+            color: #fff;
+            border-color: var(--crimson);
+        }
+
+        .btn-lang {
+            background-color: rgba(251, 191, 36, 0.12);
+            color: var(--gold);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 9px 13px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-lang:hover {
+            background-color: rgba(251, 191, 36, 0.22);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .kpi-card span {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .kpi-card h2 {
+            font-size: 22px;
+            margin-top: 8px;
+            font-weight: 800;
+        }
+
+        .kpi-card small {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .card-destaque {
+            background: linear-gradient(135deg, #171e30 0%, #211a33 100%);
+            border: 1px solid rgba(192, 132, 252, 0.4);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-box, .filter-select {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .search-box {
+            width: 240px;
+        }
+
+        .search-box:focus, .filter-select:focus {
+            border-color: var(--lally-accent);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .table-wrapper {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow-x: auto;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        table {
+            width: 100%;
+            min-width: 1120px;
+            table-layout: fixed;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 11px 8px;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: var(--bg-soft);
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            border-bottom: 1px solid rgba(42, 50, 74, 0.6);
+            font-size: 13.5px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        tr.row-receita {
+            background-color: rgba(52, 211, 153, 0.04);
+        }
+
+        tr.row-travada {
+            background-color: rgba(52, 211, 153, 0.03);
+        }
+
+        .cell-input {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 6px 8px;
+            margin-left: -8px;
+            border-radius: 8px;
+            width: calc(100% + 8px);
+            transition: all 0.2s;
+            color-scheme: dark;
+        }
+
+        .cell-textarea {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.4;
+            padding: 6px 8px;
+            margin-left: -8px;
+            border-radius: 8px;
+            width: calc(100% + 8px);
+            resize: none;
+            overflow: hidden;
+            display: block;
+            white-space: pre-wrap;
+            word-break: break-word;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .cell-input:hover:not(:disabled),
+        .cell-textarea:hover:not(:disabled) {
+            border-color: var(--border);
+            background-color: var(--bg-body);
+        }
+
+        .cell-input:focus,
+        .cell-textarea:focus {
+            outline: none;
+            background-color: var(--bg-body);
+            border-color: var(--lally-accent);
+        }
+
+        .cell-input:disabled,
+        .cell-textarea:disabled {
+            opacity: 0.85;
+            cursor: not-allowed;
+        }
+
+        .valor-zerado {
+            border: 1px dashed rgba(251, 191, 36, 0.55) !important;
+            background-color: rgba(251, 191, 36, 0.06) !important;
+            color: var(--gold) !important;
+        }
+
+        .badge-select {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            max-width: 100%;
+        }
+
+        .badge-select:disabled {
+            opacity: 0.85;
+            cursor: not-allowed;
+        }
+
+        .tipo-receita { background-color: var(--mint-bg); color: var(--mint); }
+        .tipo-despesa { background-color: var(--crimson-bg); color: var(--crimson); }
+
+        .modo-boleto { background-color: var(--lally-bg); color: var(--lally-accent); }
+        .modo-pix { background-color: var(--mint-bg); color: var(--mint); }
+        .modo-transf { background-color: var(--gold-bg); color: var(--gold); }
+
+        .envio-ok { background-color: var(--drew-bg); color: var(--drew-accent); }
+        .envio-pendente { background-color: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
+
+        .status-pago { background-color: var(--mint-bg); color: var(--mint); }
+        .status-pendente { background-color: var(--crimson-bg); color: var(--crimson); }
+
+        .btn-fixa-toggle {
+            background: rgba(148, 163, 184, 0.12);
+            color: var(--text-muted);
+            padding: 5px 9px;
+            font-size: 11.5px;
+            border-radius: 20px;
+            font-weight: 700;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .btn-fixa-toggle.ativa {
+            background: rgba(192, 132, 252, 0.16);
+            color: var(--drew-accent);
+            border-color: rgba(192, 132, 252, 0.35);
+        }
+
+        .prazo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .prazo-verde { background-color: var(--mint-bg); color: var(--mint); border: 1px solid rgba(52, 211, 153, 0.3); }
+        .prazo-amarelo { background-color: var(--gold-bg); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.35); }
+        .prazo-vermelho { background-color: var(--crimson-bg); color: var(--crimson); border: 1px solid rgba(244, 63, 94, 0.35); }
+        .prazo-neutro { background-color: rgba(148, 163, 184, 0.12); color: var(--text-muted); }
+
+        .btn-delete {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 6px 8px;
+            font-size: 14px;
+            border-radius: 8px;
+        }
+
+        .btn-delete:hover {
+            color: var(--crimson);
+            background-color: var(--crimson-bg);
+        }
+
+        .lock-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: rgba(52, 211, 153, 0.12);
+            color: var(--mint);
+            font-size: 13px;
+            cursor: help;
+        }
+
+        .footer-note {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        /* Modal do Relatório Narrativo da IA */
+        .ai-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 12, 20, 0.85);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 9998;
+        }
+
+        .ai-modal-card {
+            background: linear-gradient(145deg, #161b29 0%, #1d1a30 100%);
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            border-radius: 22px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 28px 30px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        .ai-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .ai-modal-header h2 {
+            font-size: 20px;
+            color: var(--text-main);
+        }
+
+        .ai-modal-header small {
+            display: block;
+            color: var(--drew-accent);
+            font-size: 12.5px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .ai-report-body {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            font-size: 14.5px;
+            line-height: 1.65;
+            color: var(--text-main);
+        }
+
+        .ai-section {
+            background: rgba(13, 15, 23, 0.55);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+
+        .ai-section h3 {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .ai-section p {
+            color: var(--text-main);
+        }
+
+        .ai-section ul {
+            margin-top: 8px;
+            padding-left: 18px;
+            color: var(--text-muted);
+        }
+
+        .ai-section li {
+            margin-bottom: 5px;
+        }
+
+        .ai-section strong {
+            color: var(--lally-accent);
+        }
+
+        .ai-modal-actions {
+            margin-top: 22px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        @media print {
+            @page {
+                size: portrait;
+                margin: 16mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                color: #0f172a !important;
+                padding: 0 !important;
+            }
+
+            #lockScreen, #appContainer, .ai-modal-actions {
+                display: none !important;
+            }
+
+            .ai-modal-overlay {
+                position: static !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+
+            .ai-modal-card {
+                background: #ffffff !important;
+                border: none !important;
+                box-shadow: none !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                padding: 0 !important;
+            }
+
+            .ai-modal-header {
+                border-bottom: 2px solid #cbd5e1 !important;
+            }
+
+            .ai-modal-header h2 {
+                color: #0f172a !important;
+                font-size: 22px !important;
+            }
+
+            .ai-modal-header small {
+                color: #475569 !important;
+            }
+
+            .ai-section {
+                background: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                page-break-inside: avoid;
+            }
+
+            .ai-section h3 {
+                color: #1e293b !important;
+            }
+
+            .ai-section p, .ai-section li, .ai-section strong {
+                color: #0f172a !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="lockScreen">
+    <div class="lock-box">
+        <h2>🔒 Lally & Drew</h2>
+        <p id="lockSubtitle">Cofre privado. Entre com seu e-mail e senha autorizados.</p>
+        <input type="email" id="emailInput" class="lock-input" placeholder="E-mail">
+        <input type="password" id="passwordInput" class="lock-input" placeholder="••••••••" onkeypress="if(event.key==='Enter') fazerLogin()">
+        <button class="btn-primary" id="lockBtn" style="width: 100%; justify-content: center;" onclick="fazerLogin()">Entrar no Cofre ✦</button>
+        <div class="lock-error" id="lockError">E-mail ou senha inválidos.</div>
+    </div>
+</div>
+
+<div class="container" id="appContainer">
+    <header>
+        <div class="header-top">
+            <div class="title-group">
+                <h1>⚡ Lally & Drew <span class="tag-casal" id="tagCasal">✦ Contas a Pagar ✦</span></h1>
+                <p><span class="status-dot" id="statusDot"></span> <span id="statusTexto">Nosso controle financeiro • Cofre trancado</span></p>
+            </div>
+            <div class="header-top-right">
+                <button class="btn-lang" id="btnLang" onclick="alternarIdioma()">🇺🇸 EN</button>
+                <button class="btn-logout" id="btnLogout" onclick="fazerLogout()">🔒 Sair</button>
+            </div>
+        </div>
+        <div class="header-bottom">
+            <div class="actions-left">
+                <button class="btn-ai-locked" id="btnResumoIA" onclick="abrirResumoIA()">🔒 Resumo IA</button>
+                <button class="btn-secondary" id="btnRefresh" onclick="carregarDados()">🔄 Atualizar</button>
+                <button class="btn-fixas" id="btnGerarFixas" onclick="gerarProximoMes()">🔁 Gerar Próximo Mês</button>
+            </div>
+            <div class="actions-right">
+                <button class="btn-entrada" id="btnAddEntrada" onclick="adicionarLinha('Receita')">+ Nova Entrada</button>
+                <button class="btn-primary" id="btnAddDespesa" onclick="adicionarLinha('Despesa')">+ Nova Despesa</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <span id="lblTotalContas">Total das Contas</span>
+            <h2 id="totalContas" style="color: var(--text-main);">R$ 0,00</h2>
+            <small id="subTotalContas">Entradas extras: R$ 0,00</small>
+        </div>
+        <div class="kpi-card">
+            <span id="lblAndrewEnviou">🇺🇸 Andrew Já Enviou</span>
+            <h2 id="totalAndrewEnviou" style="color: var(--drew-accent);">R$ 0,00</h2>
+            <small id="subAndrewEnviou">Valores já transferidos pelo Andrew</small>
+        </div>
+        <div class="kpi-card card-destaque">
+            <span id="lblFaltaAndrew">⏳ Falta Andrew Enviar</span>
+            <h2 id="faltaAndrewEnviar" style="color: var(--gold);">R$ 0,00</h2>
+            <small id="subFaltaAndrew">100% custeado pelo Andrew • Pendente de envio</small>
+        </div>
+        <div class="kpi-card">
+            <span id="lblFaltaPagar">🇧🇷 Falta Lally Pagar</span>
+            <h2 id="faltaLallyPagar" style="color: var(--crimson);">R$ 0,00</h2>
+            <small id="subFaltaPagar">Contas ainda em aberto</small>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <input type="text" id="campoBusca" class="search-box" placeholder="🔍 Buscar lançamento, categoria..." onkeyup="renderizarTabela()">
+        <div class="filter-group">
+            <select id="filtroMes" class="filter-select" onchange="aoMudarMes()"></select>
+            <select id="filtroModo" class="filter-select" onchange="renderizarTabela()">
+                <option value="TODOS" id="optModoTodos">Forma: Todas</option>
+                <option value="Boleto" id="optModoBoleto">📄 Boleto</option>
+                <option value="Pix" id="optModoPix">💠 Pix</option>
+                <option value="Transferencia" id="optModoTransf">🏦 Transferência</option>
+            </select>
+            <select id="filtroEnvio" class="filter-select" onchange="renderizarTabela()">
+                <option value="TODOS" id="optEnvioTodos">Envio Andrew: Todos</option>
+                <option value="ENVIADO" id="optEnvioOk">Já Enviou</option>
+                <option value="PENDENTE" id="optEnvioPendente">⏳ Falta Enviar</option>
+            </select>
+            <select id="filtroStatus" class="filter-select" onchange="renderizarTabela()">
+                <option value="TODOS" id="optStatusTodos">Pagamento: Todos</option>
+                <option value="Pago" id="optStatusPago">✓ Lally Pagou</option>
+                <option value="Pendente" id="optStatusPendente">⏳ Falta Pagar</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <colgroup>
+                <col style="width: 72px;">
+                <col style="width: 106px;">
+                <col style="width: 120px;">
+                <col style="width: 96px;">
+                <col style="width: 170px;">
+                <col style="width: 126px;">
+                <col style="width: 138px;">
+                <col style="width: 102px;">
+                <col style="width: 132px;">
+                <col style="width: 122px;">
+                <col style="width: 38px;">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th id="thFixa">Fixa?</th>
+                    <th id="thTipo">Tipo</th>
+                    <th id="thVenc">Vencimento</th>
+                    <th id="thPrazo">Prazo</th>
+                    <th id="thDesc">Descrição</th>
+                    <th id="thCat">Categoria</th>
+                    <th id="thModo">Forma</th>
+                    <th id="thValor">Valor (R$)</th>
+                    <th id="thAndrewEnviou">Andrew Enviou?</th>
+                    <th id="thStatus">Lally Pagou?</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+        </table>
+    </div>
+
+    <div class="footer-note" id="footerNote">
+        ✦ Lally & Drew ✦
+    </div>
+</div>
+
+<!-- Modal do Relatório Narrativo da IA -->
+<div class="ai-modal-overlay" id="aiModalOverlay" onclick="if(event.target===this) fecharResumoIA()">
+    <div class="ai-modal-card">
+        <div class="ai-modal-header">
+            <div>
+                <h2 id="aiModalTitle">✨ Fechamento Inteligente</h2>
+                <small id="aiModalSubtitle">Análise mensal automática • Lally & Drew</small>
+            </div>
+        </div>
+        <div class="ai-report-body" id="aiReportBody"></div>
+        <div class="ai-modal-actions">
+            <button class="btn-primary" id="btnPrintReport" onclick="window.print()">🖨️ Salvar Relatório em PDF</button>
+            <button class="btn-secondary" id="btnCloseReport" onclick="fecharResumoIA()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = "https://nutfirrplqmvygjhyrvs.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_E5ABsdmHkHSZLOGdd-Hxeg__BoDRaqo";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let registros = [];
+    let realtimeIniciado = false;
+
+    const idiomaSalvo = localStorage.getItem("lally_drew_lang");
+    const navegadorIngles = (navigator.language || "").toLowerCase().startsWith("en");
+    let lang = idiomaSalvo || (navegadorIngles ? "en" : "pt");
+
+    const I18N = {
+        pt: {
+            pageTitle: "Lally & Drew ⚡ — Contas a Pagar",
+            tagCasal: "✦ Contas a Pagar ✦",
+            lockSubtitle: "Cofre privado. Entre com seu e-mail e senha autorizados.",
+            emailPlaceholder: "Seu e-mail",
+            lockBtn: "Entrar no Cofre ✦",
+            lockLoading: "Verificando...",
+            lockError: "E-mail ou senha inválidos.",
+            btnLang: "🇺🇸 EN",
+            btnAiUnlocked: "✨ Resumo IA",
+            btnAiLocked: "🔒 Resumo IA",
+            aiLockedTitle: (dias) => `Disponível no final do mês (faltam ${dias} dia(s))`,
+            aiLockedAlert: (dias) => `🔒 O Resumo IA fica trancado durante o mês para fechar todos os lançamentos com precisão.\n\nEle será liberado automaticamente nos últimos 5 dias do mês (faltam ${dias} dia(s)).`,
+            btnPrintReport: "🖨️ Salvar Relatório em PDF",
+            btnCloseReport: "Fechar",
+            btnRefresh: "🔄 Atualizar",
+            btnGerarFixas: "🔁 Gerar Próximo Mês",
+            btnAddEntrada: "+ Nova Entrada",
+            btnAddDespesa: "+ Nova Despesa",
+            btnLogout: "🔒 Sair",
+            statusSync: "Nosso controle financeiro • Cofre trancado",
+            statusSyncing: "Sincronizando...",
+            statusSaving: "Salvando...",
+            statusAdding: "Adicionando...",
+            statusRemoving: "Removendo...",
+            statusGenerating: "Gerando fixas do próximo mês...",
+            statusErrConn: "Erro ao conectar com a nuvem",
+            statusErrSave: "Erro ao salvar",
+            statusErrCreate: "Erro ao criar linha",
+            statusErrRemove: "Erro ao remover",
+            lblTotalContas: "Total das Contas",
+            subTotalContas: (v) => `Entradas extras: ${v}`,
+            lblAndrewEnviou: "🇺🇸 Andrew Já Enviou",
+            subAndrewEnviou: "Valores já transferidos pelo Andrew",
+            lblFaltaAndrew: "⏳ Falta Andrew Enviar",
+            subFaltaAndrew: "100% custeado pelo Andrew • Pendente de envio",
+            subTudoEnviado: "Andrew já enviou tudo do mês! ✦",
+            lblFaltaPagar: "🇧🇷 Falta Lally Pagar",
+            subFaltaPagar: "Contas ainda em aberto",
+            subTudoPago: "Todas as contas quitadas! ✦",
+            searchPlaceholder: "🔍 Buscar lançamento, categoria...",
+            optMesTodos: "Mês: Todos",
+            optModoTodos: "Forma: Todas",
+            optModoBoleto: "📄 Boleto",
+            optModoPix: "💠 Pix",
+            optModoTransf: "🏦 Transferência",
+            optEnvioTodos: "Envio Andrew: Todos",
+            optEnvioOk: "Já Enviou",
+            optEnvioPendente: "⏳ Falta Enviar",
+            optStatusTodos: "Pagamento: Todos",
+            optStatusPago: "✓ Lally Pagou",
+            optStatusPendente: "⏳ Falta Pagar",
+            thFixa: "Fixa?",
+            thTipo: "Tipo",
+            thVenc: "Vencimento",
+            thPrazo: "Prazo",
+            thDesc: "Descrição",
+            thCat: "Categoria",
+            thModo: "Forma",
+            thValor: "Valor (R$)",
+            thAndrewEnviou: "Andrew Enviou?",
+            thStatus: "Lally Pagou?",
+            fixaSim: "📌 Fixa",
+            fixaNao: "Avulsa",
+            rowDespesa: "Despesa",
+            rowEntrada: "💰 Entrada",
+            modoBoleto: "📄 Boleto",
+            modoPix: "💠 Pix",
+            modoTransf: "🏦 Transferência",
+            envioSim: "Enviado",
+            envioNao: "⏳ Falta enviar",
+            envioNa: "— N/A",
+            stRecebido: "✓ Recebido",
+            stPago: "✓ Paga",
+            stPendente: "⏳ Pendente",
+            farolRecebida: "💰 Recebida",
+            farolAReceber: "⏳ A receber",
+            farolPaga: "✓ Paga",
+            farolSemData: "Sem data",
+            farolNoPrazo: "No prazo",
+            farolVenceHoje: "Vence hoje",
+            farolAtrasada: "Atrasada",
+            novoEntradaDesc: "Repasse Andrew",
+            novoEntradaCat: "Envio",
+            novoDespesaDesc: "Nova despesa",
+            novoDespesaCat: "Geral",
+            removeTitle: "Remover",
+            lockTooltip: "Fatura quitada há mais de 24h. Mude o status para Pendente se precisar editar ou remover.",
+            semFixasAviso: "Marque pelo menos um lançamento como '📌 Fixa' antes de gerar o próximo mês.",
+            confirmarGerar: (qtd, mesNome) => `Gerar ${qtd} conta(s) fixa(s) para ${mesNome} com valor zerado para preencher?`,
+            footerNote: "✦ Lally & Drew ✦",
+            meses: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+        },
+        en: {
+            pageTitle: "Lally & Drew ⚡ — Bills to Pay",
+            tagCasal: "✦ Bills to Pay ✦",
+            lockSubtitle: "Private vault. Sign in with your authorized email and password.",
+            emailPlaceholder: "Your email",
+            lockBtn: "Unlock Vault ✦",
+            lockLoading: "Verifying...",
+            lockError: "Invalid email or password.",
+            btnLang: "🇧🇷 PT",
+            btnAiUnlocked: "✨ AI Summary",
+            btnAiLocked: "🔒 AI Summary",
+            aiLockedTitle: (dias) => `Unlocks at month-end (${dias} day(s) left)`,
+            aiLockedAlert: (dias) => `🔒 The AI Monthly Summary stays locked during the month so all bills can be recorded first.\n\nIt unlocks automatically in the last 5 days of the month (${dias} day(s) remaining).`,
+            btnPrintReport: "🖨️ Save Report as PDF",
+            btnCloseReport: "Close",
+            btnRefresh: "🔄 Refresh",
+            btnGerarFixas: "🔁 Generate Next Month",
+            btnAddEntrada: "+ New Income",
+            btnAddDespesa: "+ New Expense",
+            btnLogout: "🔒 Lock",
+            statusSync: "Our shared finances • Vault locked",
+            statusSyncing: "Syncing...",
+            statusSaving: "Saving...",
+            statusAdding: "Adding...",
+            statusRemoving: "Removing...",
+            statusGenerating: "Generating next month's fixed bills...",
+            statusErrConn: "Cloud connection error",
+            statusErrSave: "Error saving",
+            statusErrCreate: "Error creating row",
+            statusErrRemove: "Error deleting",
+            lblTotalContas: "Total Bills",
+            subTotalContas: (v) => `Extra income: ${v}`,
+            lblAndrewEnviou: "🇺🇸 Andrew Sent",
+            subAndrewEnviou: "Amounts already sent by Andrew",
+            lblFaltaAndrew: "⏳ Andrew Remaining",
+            subFaltaAndrew: "100% funded by Andrew • Pending transfer",
+            subTudoEnviado: "Andrew sent everything for this month! ✦",
+            lblFaltaPagar: "🇧🇷 Lally Remaining to Pay",
+            subFaltaPagar: "Bills still unpaid",
+            subTudoPago: "All bills paid! ✦",
+            searchPlaceholder: "🔍 Search item, category...",
+            optMesTodos: "Month: All",
+            optModoTodos: "Method: All",
+            optModoBoleto: "📄 Boleto",
+            optModoPix: "💠 Pix",
+            optModoTransf: "🏦 Bank Transfer",
+            optEnvioTodos: "Andrew Transfer: All",
+            optEnvioOk: "Sent",
+            optEnvioPendente: "⏳ Pending Transfer",
+            optStatusTodos: "Payment: All",
+            optStatusPago: "✓ Lally Paid",
+            optStatusPendente: "⏳ Unpaid",
+            thFixa: "Fixed?",
+            thTipo: "Type",
+            thVenc: "Due Date",
+            thPrazo: "Timeline",
+            thDesc: "Description",
+            thCat: "Category",
+            thModo: "Method",
+            thValor: "Amount (R$)",
+            thAndrewEnviou: "Andrew Sent?",
+            thStatus: "Lally Paid?",
+            fixaSim: "📌 Fixed",
+            fixaNao: "One-time",
+            rowDespesa: "Expense",
+            rowEntrada: "💰 Income",
+            modoBoleto: "📄 Boleto",
+            modoPix: "💠 Pix",
+            modoTransf: "🏦 Transfer",
+            envioSim: "Sent",
+            envioNao: "⏳ Not sent",
+            envioNa: "— N/A",
+            stRecebido: "✓ Received",
+            stPago: "✓ Paid",
+            stPendente: "⏳ Pending",
+            farolRecebida: "💰 Received",
+            farolAReceber: "⏳ Pending",
+            farolPaga: "✓ Paid",
+            farolSemData: "No date",
+            farolNoPrazo: "On track",
+            farolVenceHoje: "Due today",
+            farolAtrasada: "Overdue",
+            novoEntradaDesc: "Andrew transfer",
+            novoEntradaCat: "Transfer",
+            novoDespesaDesc: "New expense",
+            novoDespesaCat: "General",
+            removeTitle: "Delete",
+            lockTooltip: "Paid & confirmed for over 24h. Switch status back to Pending if you need to edit or delete.",
+            semFixasAviso: "Mark at least one item as '📌 Fixed' before generating next month.",
+            confirmarGerar: (qtd, mesNome) => `Generate ${qtd} fixed item(s) for ${mesNome} with R$ 0.00 amount ready to fill in?`,
+            footerNote: "✦ Lally & Drew ✦",
+            meses: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        }
+    };
+
+    function t(key) {
+        return I18N[lang][key];
+    }
+
+    function autoAjustarAltura(el) {
+        if (!el) return;
+        el.style.height = "auto";
+        el.style.height = el.scrollHeight + "px";
+    }
+
+    function ajustarTodasTextareas() {
+        document.querySelectorAll(".cell-textarea").forEach(autoAjustarAltura);
+    }
+
+    function verificarLiberacaoIA() {
+        const agora = new Date();
+        const anoAtual = agora.getFullYear();
+        const mesAtual = agora.getMonth() + 1;
+        const diaAtual = agora.getDate();
+        const mesAtualStr = `${anoAtual}-${String(mesAtual).padStart(2, "0")}`;
+
+        const selectMes = document.getElementById("filtroMes");
+        const mesSelecionado = selectMes ? selectMes.value : mesAtualStr;
+
+        if (mesSelecionado && mesSelecionado !== "TODOS" && mesSelecionado < mesAtualStr) {
+            return { liberado: true, diasRestantes: 0, mesAlvo: mesSelecionado };
+        }
+
+        const ultimoDiaMes = new Date(anoAtual, mesAtual, 0).getDate();
+        const diaLiberacao = ultimoDiaMes - 4;
+        const diasRestantes = Math.max(0, diaLiberacao - diaAtual);
+        const mesAlvo = (mesSelecionado && mesSelecionado !== "TODOS") ? mesSelecionado : mesAtualStr;
+
+        return {
+            liberado: diaAtual >= diaLiberacao,
+            diasRestantes,
+            mesAlvo
+        };
+    }
+
+    function atualizarBotaoIA() {
+        const btn = document.getElementById("btnResumoIA");
+        if (!btn) return;
+        const status = verificarLiberacaoIA();
+        if (status.liberado) {
+            btn.className = "btn-ai-unlocked";
+            btn.innerText = t("btnAiUnlocked");
+            btn.title = "";
+        } else {
+            btn.className = "btn-ai-locked";
+            btn.innerText = t("btnAiLocked");
+            btn.title = t("aiLockedTitle")(status.diasRestantes);
+        }
+    }
+
+    function aplicarIdiomaInterface() {
+        document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+        document.title = t("pageTitle");
+        document.getElementById("tagCasal").innerText = t("tagCasal");
+        document.getElementById("lockSubtitle").innerText = t("lockSubtitle");
+        document.getElementById("emailInput").placeholder = t("emailPlaceholder");
+        document.getElementById("lockBtn").innerText = t("lockBtn");
+        document.getElementById("lockError").innerText = t("lockError");
+        document.getElementById("btnLang").innerText = t("btnLang");
+        document.getElementById("btnPrintReport").innerText = t("btnPrintReport");
+        document.getElementById("btnCloseReport").innerText = t("btnCloseReport");
+        document.getElementById("btnRefresh").innerText = t("btnRefresh");
+        document.getElementById("btnGerarFixas").innerText = t("btnGerarFixas");
+        document.getElementById("btnAddEntrada").innerText = t("btnAddEntrada");
+        document.getElementById("btnAddDespesa").innerText = t("btnAddDespesa");
+        document.getElementById("btnLogout").innerText = t("btnLogout");
+        document.getElementById("statusTexto").innerText = t("statusSync");
+        document.getElementById("lblTotalContas").innerText = t("lblTotalContas");
+        document.getElementById("lblAndrewEnviou").innerText = t("lblAndrewEnviou");
+        document.getElementById("subAndrewEnviou").innerText = t("subAndrewEnviou");
+        document.getElementById("lblFaltaAndrew").innerText = t("lblFaltaAndrew");
+        document.getElementById("lblFaltaPagar").innerText = t("lblFaltaPagar");
+        document.getElementById("campoBusca").placeholder = t("searchPlaceholder");
+        document.getElementById("optModoTodos").innerText = t("optModoTodos");
+        document.getElementById("optModoBoleto").innerText = t("optModoBoleto");
+        document.getElementById("optModoPix").innerText = t("optModoPix");
+        document.getElementById("optModoTransf").innerText = t("optModoTransf");
+        document.getElementById("optEnvioTodos").innerText = t("optEnvioTodos");
+        document.getElementById("optEnvioOk").innerText = t("optEnvioOk");
+        document.getElementById("optEnvioPendente").innerText = t("optEnvioPendente");
+        document.getElementById("optStatusTodos").innerText = t("optStatusTodos");
+        document.getElementById("optStatusPago").innerText = t("optStatusPago");
+        document.getElementById("optStatusPendente").innerText = t("optStatusPendente");
+        document.getElementById("thFixa").innerText = t("thFixa");
+        document.getElementById("thTipo").innerText = t("thTipo");
+        document.getElementById("thVenc").innerText = t("thVenc");
+        document.getElementById("thPrazo").innerText = t("thPrazo");
+        document.getElementById("thDesc").innerText = t("thDesc");
+        document.getElementById("thCat").innerText = t("thCat");
+        document.getElementById("thModo").innerText = t("thModo");
+        document.getElementById("thValor").innerText = t("thValor");
+        document.getElementById("thAndrewEnviou").innerText = t("thAndrewEnviou");
+        document.getElementById("thStatus").innerText = t("thStatus");
+        document.getElementById("footerNote").innerText = t("footerNote");
+        atualizarFiltroMeses();
+        atualizarBotaoIA();
+    }
+
+    function alternarIdioma() {
+        lang = lang === "pt" ? "en" : "pt";
+        localStorage.setItem("lally_drew_lang", lang);
+        aplicarIdiomaInterface();
+        renderizarTabela();
+    }
+
+    function aoMudarMes() {
+        atualizarBotaoIA();
+        renderizarTabela();
+    }
+
+    function abrirResumoIA() {
+        const status = verificarLiberacaoIA();
+        if (!status.liberado) {
+            alert(t("aiLockedAlert")(status.diasRestantes));
+            return;
+        }
+
+        const mesAlvo = status.mesAlvo;
+        const nomeMes = formatarNomeMes(mesAlvo);
+        const despesasMes = registros.filter(r => (r.tipo || "Despesa") === "Despesa" && obterMesAnoItem(r) === mesAlvo);
+
+        const totalMes = despesasMes.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const totalEnviado = despesasMes.filter(r => r.andrew_enviou).reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const faltaEnviar = totalMes - totalEnviado;
+        const totalPago = despesasMes.filter(r => r.status === "Pago").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const faltaPagar = totalMes - totalPago;
+
+        const fixas = despesasMes.filter(r => r.fixa);
+        const avulsas = despesasMes.filter(r => !r.fixa);
+        const totalFixas = fixas.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const totalAvulsas = avulsas.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+
+        const totalBoleto = despesasMes.filter(r => normalizarModoPagamento(r.divisao, "Despesa") === "Boleto").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const totalPix = despesasMes.filter(r => normalizarModoPagamento(r.divisao, "Despesa") === "Pix").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+
+        const todosMeses = Array.from(new Set(registros.filter(r => (r.tipo || "Despesa") === "Despesa").map(obterMesAnoItem).filter(Boolean))).sort();
+        const idxAtual = todosMeses.indexOf(mesAlvo);
+        const mesAnterior = idxAtual > 0 ? todosMeses[idxAtual - 1] : null;
+        const despesasAnt = mesAnterior ? registros.filter(r => (r.tipo || "Despesa") === "Despesa" && obterMesAnoItem(r) === mesAnterior) : [];
+        const totalAnt = despesasAnt.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+
+        const top3 = [...despesasMes].sort((a, b) => (parseFloat(b.valor) || 0) - (parseFloat(a.valor) || 0)).slice(0, 3);
+
+        const reajustes = [];
+        if (mesAnterior && despesasAnt.length > 0) {
+            fixas.forEach(item => {
+                const valAtual = parseFloat(item.valor) || 0;
+                const correspondente = despesasAnt.find(a => (a.descricao || "").trim().toLowerCase() === (item.descricao || "").trim().toLowerCase());
+                if (correspondente) {
+                    const valAnt = parseFloat(correspondente.valor) || 0;
+                    const diff = valAtual - valAnt;
+                    if (Math.abs(diff) >= 1 && valAnt > 0) {
+                        const pct = ((diff / valAnt) * 100).toFixed(1);
+                        reajustes.push({ desc: item.descricao, diff, pct });
+                    }
+                }
+            });
+        }
+
+        const isEn = lang === "en";
+        document.getElementById("aiModalTitle").innerText = isEn
+            ? `✨ AI Monthly Closing — ${nomeMes}`
+            : `✨ Fechamento Inteligente — ${nomeMes}`;
+        document.getElementById("aiModalSubtitle").innerText = isEn
+            ? `Lally & Drew • Generated on ${new Date().toLocaleDateString("en-US")}`
+            : `Lally & Drew • Gerado em ${new Date().toLocaleDateString("pt-BR")}`;
+
+        let html = "";
+
+        html += `<div class="ai-section">
+            <h3>${isEn ? "1. Overview & Transfers" : "1. Panorama Geral & Repasses"}</h3>
+            <p>${isEn
+                ? `In <strong>${nomeMes}</strong>, total household expenses reached <strong>${formatarMoeda(totalMes)}</strong> across ${despesasMes.length} items (<strong>${formatarMoeda(totalBoleto)}</strong> via Boleto and <strong>${formatarMoeda(totalPix)}</strong> via Pix). `
+                : `Em <strong>${nomeMes}</strong>, o total das despesas somou <strong>${formatarMoeda(totalMes)}</strong> distribuídos em ${despesasMes.length} lançamentos (<strong>${formatarMoeda(totalBoleto)}</strong> via Boleto e <strong>${formatarMoeda(totalPix)}</strong> via Pix). `
+            }${faltaEnviar <= 0.01 && faltaPagar <= 0.01
+                ? (isEn ? "Andrew has already transferred 100% of the funds and Lally has settled every bill." : "O Andrew já enviou 100% dos valores e todas as contas já foram quitadas pela Lally.")
+                : (isEn
+                    ? `Andrew has transferred <strong>${formatarMoeda(totalEnviado)}</strong> so far (${faltaEnviar > 0.01 ? `<strong>${formatarMoeda(faltaEnviar)}</strong> remaining` : "all sent"}), and <strong>${formatarMoeda(faltaPagar)}</strong> remains open to be paid.`
+                    : `Até o momento, o Andrew já transferiu <strong>${formatarMoeda(totalEnviado)}</strong> (${faltaEnviar > 0.01 ? `faltam <strong>${formatarMoeda(faltaEnviar)}</strong>` : "envio 100% concluído"}) e restam <strong>${formatarMoeda(faltaPagar)}</strong> em aberto para pagamento.`)
+            }</p>
+        </div>`;
+
+        let textoComparativo = "";
+        if (!mesAnterior || totalAnt === 0) {
+            textoComparativo = isEn
+                ? `This is the <strong>baseline month</strong> in your ledger. Starting next month, the AI will automatically compare total spending, detect annual contract adjustments (such as rent/utilities), and flag unusual increases.`
+                : `Este é o <strong>mês base (marco zero)</strong> registrado na planilha. A partir do fechamento do próximo mês, a IA passará a comparar automaticamente a evolução dos gastos, calcular reajustes contratuais (como o aluguel) e apontar variações fora do padrão.`;
+        } else {
+            const diffTotal = totalMes - totalAnt;
+            const pctTotal = ((diffTotal / totalAnt) * 100).toFixed(1);
+            const subiu = diffTotal > 0.01;
+            textoComparativo = isEn
+                ? `Compared to <strong>${formatarNomeMes(mesAnterior)}</strong> (${formatarMoeda(totalAnt)}), total expenses ${subiu ? `increased by <strong>${formatarMoeda(diffTotal)} (+${pctTotal}%)</strong>` : `decreased by <strong>${formatarMoeda(Math.abs(diffTotal))} (${pctTotal}%)</strong>`}.`
+                : `Em comparação com <strong>${formatarNomeMes(mesAnterior)}</strong> (${formatarMoeda(totalAnt)}), o custo mensal ${subiu ? `teve um aumento de <strong>${formatarMoeda(diffTotal)} (+${pctTotal}%)</strong>` : `teve uma redução de <strong>${formatarMoeda(Math.abs(diffTotal))} (${pctTotal}%)</strong>`}.`;
+        }
+
+        let listaReajustesHtml = "";
+        if (reajustes.length > 0) {
+            listaReajustesHtml = `<ul>` + reajustes.map(r => {
+                const sinal = r.diff > 0 ? "+" : "";
+                return isEn
+                    ? `<li><strong>${r.desc}:</strong> adjusted by <strong>${sinal}${formatarMoeda(r.diff)} (${sinal}${r.pct}%)</strong> vs. previous month.</li>`
+                    : `<li><strong>${r.desc}:</strong> variação de <strong>${sinal}${formatarMoeda(r.diff)} (${sinal}${r.pct}%)</strong> em relação ao mês anterior.</li>`;
+            }).join("") + `</ul>`;
+        }
+
+        html += `<div class="ai-section">
+            <h3>${isEn ? "2. Month-over-Month & Adjustments" : "2. Comparativo & Reajustes Contratuais"}</h3>
+            <p>${textoComparativo}</p>
+            ${listaReajustesHtml}
+        </div>`;
+
+        const pctAvulso = totalMes > 0 ? ((totalAvulsas / totalMes) * 100).toFixed(1) : "0.0";
+        const top3Html = top3.length > 0
+            ? `<ul>` + top3.map(item => {
+                const v = parseFloat(item.valor) || 0;
+                const p = totalMes > 0 ? ((v / totalMes) * 100).toFixed(0) : 0;
+                return `<li><strong>${item.descricao}:</strong> ${formatarMoeda(v)} (${p}% ${isEn ? "of total" : "do total"})</li>`;
+            }).join("") + `</ul>`
+            : "";
+
+        html += `<div class="ai-section">
+            <h3>${isEn ? "3. Fixed Routine vs. Extra Spending" : "3. Rotina Fixa vs. Gastos Avulsos"}</h3>
+            <p>${isEn
+                ? `Fixed recurring commitments accounted for <strong>${formatarMoeda(totalFixas)}</strong>, while one-time/extra items totaled <strong>${formatarMoeda(totalAvulsas)}</strong> (${pctAvulso}% of the month). ${avulsas.length === 0 ? "No extra/unplanned expenses were recorded this month." : `Extra items logged: ${avulsas.map(a => a.descricao).join(", ")}.`}`
+                : `Os compromissos fixos somaram <strong>${formatarMoeda(totalFixas)}</strong>, enquanto os lançamentos avulsos (extras fora da rotina) totalizaram <strong>${formatarMoeda(totalAvulsas)}</strong> (${pctAvulso}% do mês). ${avulsas.length === 0 ? "Nenhum gasto avulso fora da rotina foi lançado neste ciclo." : `Itens avulsos registrados: ${avulsas.map(a => a.descricao).join(", ")}.`}`
+            }</p>
+            ${top3Html}
+        </div>`;
+
+        document.getElementById("aiReportBody").innerHTML = html;
+        document.getElementById("aiModalOverlay").style.display = "flex";
+    }
+
+    function fecharResumoIA() {
+        document.getElementById("aiModalOverlay").style.display = "none";
+    }
+
+    aplicarIdiomaInterface();
+
+    async function fazerLogin() {
+        const email = document.getElementById("emailInput").value.trim();
+        const password = document.getElementById("passwordInput").value;
+        const btn = document.getElementById("lockBtn");
+        const errBox = document.getElementById("lockError");
+
+        errBox.style.display = "none";
+        btn.innerText = t("lockLoading");
+
+        const { error } = await db.auth.signInWithPassword({ email, password });
+
+        btn.innerText = t("lockBtn");
+        if (error) {
+            errBox.style.display = "block";
+        } else {
+            desbloquearApp();
+        }
+    }
+
+    async function fazerLogout() {
+        await db.auth.signOut();
+        registros = [];
+        document.getElementById("corpoTabela").innerHTML = "";
+        document.getElementById("appContainer").style.display = "none";
+        document.getElementById("lockScreen").style.display = "flex";
+    }
+
+    function desbloquearApp() {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("appContainer").style.display = "block";
+        iniciarApp();
+    }
+
+    db.auth.getSession().then(({ data: { session } }) => {
+        if (session) {
+            desbloquearApp();
+        }
+    });
+
+    async function iniciarApp() {
+        await carregarDados();
+
+        if (!realtimeIniciado) {
+            realtimeIniciado = true;
+            db.channel("lancamentos-realtime")
+                .on("postgres_changes", { event: "*", schema: "public", table: "lancamentos" }, () => {
+                    carregarDados();
+                })
+                .subscribe();
+        }
+    }
+
+    async function carregarDados() {
+        setStatus(t("statusSyncing"), "#fbbf24");
+        const { data, error } = await db
+            .from("lancamentos")
+            .select("*")
+            .order("id", { ascending: true });
+
+        if (!error) {
+            registros = data || [];
+            atualizarFiltroMeses();
+            atualizarBotaoIA();
+            renderizarTabela();
+            setStatus(t("statusSync"), "#34d399");
+        } else {
+            setStatus(t("statusErrConn"), "#f43f5e");
+            console.error(error);
+        }
+    }
+
+    function setStatus(texto, cor) {
+        document.getElementById("statusTexto").innerText = texto;
+        const dot = document.getElementById("statusDot");
+        dot.style.backgroundColor = cor;
+        dot.style.boxShadow = `0 0 8px ${cor}`;
+    }
+
+    function formatarMoeda(valor) {
+        return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function obterDataHojeLocal() {
+        const agora = new Date();
+        const ano = agora.getFullYear();
+        const mes = String(agora.getMonth() + 1).padStart(2, "0");
+        const dia = String(agora.getDate()).padStart(2, "0");
+        return `${ano}-${mes}-${dia}`;
+    }
+
+    function obterMesAnoItem(item) {
+        const ref = item.vencimento || item.data || "";
+        return ref.length >= 7 ? ref.slice(0, 7) : "";
+    }
+
+    function formatarNomeMes(yyyyMm) {
+        if (!yyyyMm || yyyyMm.length < 7) return yyyyMm;
+        const [ano, mesStr] = yyyyMm.split("-");
+        const idx = parseInt(mesStr, 10) - 1;
+        return `${t("meses")[idx] || mesStr}/${ano}`;
+    }
+
+    function atualizarFiltroMeses() {
+        const select = document.getElementById("filtroMes");
+        const valorAtual = select.value;
+        const mesesSet = new Set();
+
+        registros.forEach(r => {
+            const m = obterMesAnoItem(r);
+            if (m) mesesSet.add(m);
+        });
+
+        const mesesOrdenados = Array.from(mesesSet).sort();
+        select.innerHTML = `<option value="TODOS">${t("optMesTodos")}</option>`;
+        mesesOrdenados.forEach(m => {
+            const opt = document.createElement("option");
+            opt.value = m;
+            opt.innerText = `📅 ${formatarNomeMes(m)}`;
+            select.appendChild(opt);
+        });
+
+        if (valorAtual && (valorAtual === "TODOS" || mesesSet.has(valorAtual))) {
+            select.value = valorAtual;
+        } else if (mesesOrdenados.length > 0) {
+            const mesHoje = obterDataHojeLocal().slice(0, 7);
+            select.value = mesesSet.has(mesHoje) ? mesHoje : mesesOrdenados[mesesOrdenados.length - 1];
+        }
+    }
+
+    function normalizarModoPagamento(valor, tipo = "Despesa") {
+        if (tipo === "Receita") {
+            return valor === "Pix" ? "Pix" : "Transferencia";
+        }
+        return valor === "Pix" ? "Pix" : "Boleto";
+    }
+
+    function isLinhaTravada(item) {
+        const tipo = item.tipo || "Despesa";
+        const quitada = tipo === "Receita"
+            ? item.status === "Pago"
+            : (Boolean(item.andrew_enviou) && item.status === "Pago");
+
+        if (!quitada) return false;
+
+        const criadoEm = Number(item.id) || 0;
+        const vinteQuatroHorasMs = 24 * 60 * 60 * 1000;
+        if (criadoEm > 1600000000000 && (Date.now() - criadoEm) < vinteQuatroHorasMs) {
+            return false;
+        }
+
+        return true;
+    }
+
+    function calcularFarol(item) {
+        const tipo = item.tipo || "Despesa";
+        if (tipo === "Receita") {
+            return {
+                texto: item.status === "Pago" ? t("farolRecebida") : t("farolAReceber"),
+                classe: item.status === "Pago" ? "prazo-verde" : "prazo-neutro"
+            };
+        }
+        if (item.status === "Pago") {
+            return { texto: t("farolPaga"), classe: "prazo-neutro" };
+        }
+        if (!item.vencimento) {
+            return { texto: t("farolSemData"), classe: "prazo-neutro" };
+        }
+
+        const hoje = obterDataHojeLocal();
+        if (item.vencimento > hoje) {
+            return { texto: t("farolNoPrazo"), classe: "prazo-verde" };
+        } else if (item.vencimento === hoje) {
+            return { texto: t("farolVenceHoje"), classe: "prazo-amarelo" };
+        } else {
+            return { texto: t("farolAtrasada"), classe: "prazo-vermelho" };
+        }
+    }
+
+    function atualizarResumo(listaVisivel) {
+        let totalContas = 0;
+        let totalEntradas = 0;
+        let andrewJaEnviou = 0;
+        let faltaAndrewEnviar = 0;
+        let faltaLallyPagar = 0;
+
+        listaVisivel.forEach(item => {
+            const val = parseFloat(item.valor) || 0;
+            const tipo = item.tipo || "Despesa";
+
+            if (tipo === "Receita") {
+                totalEntradas += val;
+            } else {
+                totalContas += val;
+
+                if (item.andrew_enviou) {
+                    andrewJaEnviou += val;
+                } else {
+                    faltaAndrewEnviar += val;
+                }
+
+                if (item.status !== "Pago") {
+                    faltaLallyPagar += val;
+                }
+            }
+        });
+
+        document.getElementById("totalContas").innerText = formatarMoeda(totalContas);
+        document.getElementById("subTotalContas").innerText = t("subTotalContas")(formatarMoeda(totalEntradas));
+
+        document.getElementById("totalAndrewEnviou").innerText = formatarMoeda(andrewJaEnviou);
+
+        const elFaltaAndrew = document.getElementById("faltaAndrewEnviar");
+        elFaltaAndrew.innerText = formatarMoeda(faltaAndrewEnviar);
+        elFaltaAndrew.style.color = faltaAndrewEnviar > 0.01 ? "var(--gold)" : "var(--mint)";
+        document.getElementById("subFaltaAndrew").innerText = faltaAndrewEnviar > 0.01 ? t("subFaltaAndrew") : t("subTudoEnviado");
+
+        const elFaltaPagar = document.getElementById("faltaLallyPagar");
+        elFaltaPagar.innerText = formatarMoeda(faltaLallyPagar);
+        elFaltaPagar.style.color = faltaLallyPagar > 0.01 ? "var(--crimson)" : "var(--mint)";
+        document.getElementById("subFaltaPagar").innerText = faltaLallyPagar > 0.01 ? t("subFaltaPagar") : t("subTudoPago");
+    }
+
+    function escaparHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function renderizarTabela() {
+        const tbody = document.getElementById("corpoTabela");
+        const busca = document.getElementById("campoBusca").value.toLowerCase();
+        const filtroMes = document.getElementById("filtroMes").value;
+        const filtroModo = document.getElementById("filtroModo").value;
+        const filtroEnvio = document.getElementById("filtroEnvio").value;
+        const filtroStatus = document.getElementById("filtroStatus").value;
+
+        tbody.innerHTML = "";
+
+        const filtrados = registros.filter(item => {
+            const tipo = item.tipo || "Despesa";
+            const desc = (item.descricao || "").toLowerCase();
+            const cat = (item.categoria || "").toLowerCase();
+            const mesItem = obterMesAnoItem(item);
+            const modoAtual = normalizarModoPagamento(item.divisao, tipo);
+
+            const bateBusca = desc.includes(busca) || cat.includes(busca);
+            const bateMes = !filtroMes || filtroMes === "TODOS" || mesItem === filtroMes;
+            const bateModo = filtroModo === "TODOS" || modoAtual === filtroModo;
+            const bateEnvio = filtroEnvio === "TODOS"
+                || (filtroEnvio === "ENVIADO" && Boolean(item.andrew_enviou))
+                || (filtroEnvio === "PENDENTE" && !item.andrew_enviou && tipo === "Despesa");
+            const bateStatus = filtroStatus === "TODOS" || item.status === filtroStatus;
+            return bateBusca && bateMes && bateModo && bateEnvio && bateStatus;
+        });
+
+        filtrados.sort((a, b) => {
+            const tipoA = (a.tipo || "Despesa") === "Receita" ? 0 : 1;
+            const tipoB = (b.tipo || "Despesa") === "Receita" ? 0 : 1;
+            if (tipoA !== tipoB) return tipoA - tipoB;
+
+            const dataA = a.vencimento || a.data || "9999-12-31";
+            const dataB = b.vencimento || b.data || "9999-12-31";
+            if (dataA !== dataB) return dataA.localeCompare(dataB);
+
+            return a.id - b.id;
+        });
+
+        filtrados.forEach(item => {
+            const tr = document.createElement("tr");
+            const tipo = item.tipo || "Despesa";
+            const isFixa = Boolean(item.fixa);
+            const isEnviado = Boolean(item.andrew_enviou);
+            const travada = isLinhaTravada(item);
+            const valorNum = parseFloat(item.valor) || 0;
+            const modoAtual = normalizarModoPagamento(item.divisao, tipo);
+
+            if (tipo === "Receita") tr.classList.add("row-receita");
+            if (travada) tr.classList.add("row-travada");
+
+            const farol = calcularFarol(item);
+            const desabilitarCampos = travada ? "disabled" : "";
+
+            tr.innerHTML = `
+                <td>
+                    <button class="btn-fixa-toggle ${isFixa ? 'ativa' : ''}" onclick="editarCampo(${item.id}, 'fixa', ${!isFixa})">
+                        ${isFixa ? t("fixaSim") : t("fixaNao")}
+                    </button>
+                </td>
+                <td>
+                    <select class="badge-select ${tipo === 'Receita' ? 'tipo-receita' : 'tipo-despesa'}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'tipo', this.value)">
+                        <option value="Despesa" ${tipo === 'Despesa' ? 'selected' : ''}>${t("rowDespesa")}</option>
+                        <option value="Receita" ${tipo === 'Receita' ? 'selected' : ''}>${t("rowEntrada")}</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="date" class="cell-input" ${desabilitarCampos} value="${item.vencimento || item.data || ''}" onchange="editarCampo(${item.id}, 'vencimento', this.value)">
+                </td>
+                <td>
+                    <span class="prazo-badge ${farol.classe}">${farol.texto}</span>
+                </td>
+                <td>
+                    <textarea rows="1" class="cell-textarea" ${desabilitarCampos} oninput="autoAjustarAltura(this)" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); this.blur();}" onchange="editarCampo(${item.id}, 'descricao', this.value)">${escaparHtml(item.descricao)}</textarea>
+                </td>
+                <td>
+                    <textarea rows="1" class="cell-textarea" ${desabilitarCampos} oninput="autoAjustarAltura(this)" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); this.blur();}" onchange="editarCampo(${item.id}, 'categoria', this.value)">${escaparHtml(item.categoria)}</textarea>
+                </td>
+                <td>
+                    ${tipo === "Receita"
+                        ? `<select class="badge-select ${modoAtual === 'Pix' ? 'modo-pix' : 'modo-transf'}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'divisao', this.value)">
+                            <option value="Transferencia" ${modoAtual === 'Transferencia' ? 'selected' : ''}>${t("modoTransf")}</option>
+                            <option value="Pix" ${modoAtual === 'Pix' ? 'selected' : ''}>${t("modoPix")}</option>
+                           </select>`
+                        : `<select class="badge-select ${modoAtual === 'Pix' ? 'modo-pix' : 'modo-boleto'}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'divisao', this.value)">
+                            <option value="Boleto" ${modoAtual === 'Boleto' ? 'selected' : ''}>${t("modoBoleto")}</option>
+                            <option value="Pix" ${modoAtual === 'Pix' ? 'selected' : ''}>${t("modoPix")}</option>
+                           </select>`
+                    }
+                </td>
+                <td>
+                    <input type="number" step="0.01" class="cell-input ${valorNum === 0 ? 'valor-zerado' : ''}" ${desabilitarCampos} style="color: ${tipo === 'Receita' ? 'var(--mint)' : 'var(--text-main)'}; font-weight: 700;" value="${valorNum}" onchange="editarCampo(${item.id}, 'valor', parseFloat(this.value) || 0)">
+                </td>
+                <td>
+                    ${tipo === "Receita"
+                        ? `<span class="prazo-badge prazo-neutro">${t("envioNa")}</span>`
+                        : `<select class="badge-select ${isEnviado ? 'envio-ok' : 'envio-pendente'}" onchange="editarCampo(${item.id}, 'andrew_enviou', this.value === 'true')">
+                            <option value="false" ${!isEnviado ? 'selected' : ''}>${t("envioNao")}</option>
+                            <option value="true" ${isEnviado ? 'selected' : ''}>${t("envioSim")}</option>
+                           </select>`
+                    }
+                </td>
+                <td>
+                    <select class="badge-select ${item.status === 'Pago' ? 'status-pago' : 'status-pendente'}" onchange="editarCampo(${item.id}, 'status', this.value)">
+                        <option value="Pendente" ${item.status === 'Pendente' ? 'selected' : ''}>${t("stPendente")}</option>
+                        <option value="Pago" ${item.status === 'Pago' ? 'selected' : ''}>${tipo === 'Receita' ? t("stRecebido") : t("stPago")}</option>
+                    </select>
+                </td>
+                <td>
+                    ${travada
+                        ? `<span class="lock-badge" title="${t("lockTooltip")}">🔒</span>`
+                        : `<button class="btn-delete" title="${t("removeTitle")}" onclick="removerLinha(${item.id})">✕</button>`
+                    }
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+        });
+
+        ajustarTodasTextareas();
+        atualizarResumo(filtrados);
+    }
+
+    window.addEventListener("resize", ajustarTodasTextareas);
+
+    function avancarUmMesData(dataStr) {
+        if (!dataStr || dataStr.length < 10) return "";
+        const [anoStr, mesStr, diaStr] = dataStr.split("-");
+        let ano = parseInt(anoStr, 10);
+        let mes = parseInt(mesStr, 10) + 1;
+        if (mes > 12) {
+            mes = 1;
+            ano += 1;
+        }
+        const ultimoDiaMes = new Date(ano, mes, 0).getDate();
+        const dia = Math.min(parseInt(diaStr, 10), ultimoDiaMes);
+        return `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+    }
+
+    async function gerarProximoMes() {
+        const filtroMes = document.getElementById("filtroMes").value;
+        const mesesExistentes = Array.from(new Set(registros.map(obterMesAnoItem).filter(Boolean))).sort();
+        const mesBase = (filtroMes && filtroMes !== "TODOS")
+            ? filtroMes
+            : (mesesExistentes[mesesExistentes.length - 1] || obterDataHojeLocal().slice(0, 7));
+
+        const fixasDoMes = registros.filter(r => r.fixa && obterMesAnoItem(r) === mesBase);
+        if (fixasDoMes.length === 0) {
+            alert(t("semFixasAviso"));
+            return;
+        }
+
+        const proximoMes = avancarUmMesData(`${mesBase}-01`).slice(0, 7);
+        if (!confirm(t("confirmarGerar")(fixasDoMes.length, formatarNomeMes(proximoMes)))) {
+            return;
+        }
+
+        setStatus(t("statusGenerating"), "#fbbf24");
+        const baseId = Date.now();
+        const novos = fixasDoMes.map((item, idx) => ({
+            id: baseId + idx,
+            fixa: true,
+            tipo: item.tipo || "Despesa",
+            data: avancarUmMesData(item.data || `${mesBase}-01`),
+            vencimento: item.vencimento ? avancarUmMesData(item.vencimento) : "",
+            descricao: item.descricao,
+            categoria: item.categoria,
+            pagou: "Lally",
+            divisao: normalizarModoPagamento(item.divisao, item.tipo || "Despesa"),
+            valor: 0.00,
+            andrew_enviou: false,
+            status: "Pendente"
+        }));
+
+        const { error } = await db.from("lancamentos").insert(novos);
+        if (!error) {
+            registros.push(...novos);
+            atualizarFiltroMeses();
+            document.getElementById("filtroMes").value = proximoMes;
+            atualizarBotaoIA();
+            renderizarTabela();
+            setStatus(t("statusSync"), "#34d399");
+        } else {
+            setStatus(t("statusErrCreate"), "#f43f5e");
+            console.error(error);
+        }
+    }
+
+    async function editarCampo(id, campo, novoValor) {
+        setStatus(t("statusSaving"), "#fbbf24");
+        const index = registros.findIndex(r => r.id === id);
+        if (index !== -1) {
+            registros[index][campo] = novoValor;
+            if (campo === "vencimento") {
+                registros[index].data = novoValor;
+                atualizarFiltroMeses();
+                atualizarBotaoIA();
+            }
+            if (campo === "tipo") {
+                registros[index].divisao = novoValor === "Receita" ? "Transferencia" : "Boleto";
+            }
+            renderizarTabela();
+        }
+
+        let payload = { [campo]: novoValor };
+        if (campo === "vencimento") {
+            payload = { vencimento: novoValor, data: novoValor };
+        } else if (campo === "tipo") {
+            payload = { tipo: novoValor, divisao: novoValor === "Receita" ? "Transferencia" : "Boleto" };
+        }
+
+        const { error } = await db
+            .from("lancamentos")
+            .update(payload)
+            .eq("id", id);
+
+        if (!error) setStatus(t("statusSync"), "#34d399");
+        else setStatus(t("statusErrSave"), "#f43f5e");
+    }
+
+    async function adicionarLinha(tipo = "Despesa") {
+        setStatus(t("statusAdding"), "#fbbf24");
+        const filtroMes = document.getElementById("filtroMes").value;
+        const hoje = obterDataHojeLocal();
+        const dataBase = (filtroMes && filtroMes !== "TODOS" && filtroMes !== hoje.slice(0, 7))
+            ? `${filtroMes}-01`
+            : hoje;
+
+        const novoItem = {
+            id: Date.now(),
+            fixa: false,
+            tipo: tipo,
+            data: dataBase,
+            vencimento: dataBase,
+            descricao: tipo === "Receita" ? t("novoEntradaDesc") : t("novoDespesaDesc"),
+            categoria: tipo === "Receita" ? t("novoEntradaCat") : t("novoDespesaCat"),
+            pagou: "Lally",
+            divisao: tipo === "Receita" ? "Transferencia" : "Boleto",
+            valor: 0.00,
+            andrew_enviou: false,
+            status: "Pendente"
+        };
+
+        registros.push(novoItem);
+        atualizarFiltroMeses();
+        atualizarBotaoIA();
+        renderizarTabela();
+
+        const { error } = await db.from("lancamentos").insert([novoItem]);
+        if (!error) setStatus(t("statusSync"), "#34d399");
+        else setStatus(t("statusErrCreate"), "#f43f5e");
+    }
+
+    async function removerLinha(id) {
+        const alvo = registros.find(r => r.id === id);
+        if (alvo && isLinhaTravada(alvo)) return;
+
+        setStatus(t("statusRemoving"), "#fbbf24");
+        registros = registros.filter(r => r.id !== id);
+        atualizarFiltroMeses();
+        atualizarBotaoIA();
+        renderizarTabela();
+
+        const { error } = await db.from("lancamentos").delete().eq("id", id);
+        if (!error) setStatus(t("statusSync"), "#34d399");
+        else setStatus(t("statusErrRemove"), "#f43f5e");
+    }
+</script>
+
+</body>
+</html>
