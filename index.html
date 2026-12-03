@@ -315,13 +315,6 @@
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
         }
 
-        .kpi-card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-        }
-
         .kpi-card span {
             font-size: 11.5px;
             color: var(--text-muted);
@@ -348,24 +341,9 @@
             border: 1px solid rgba(192, 132, 252, 0.4);
         }
 
-        .card-caixinha {
+        .card-saldo {
             background: linear-gradient(135deg, #122126 0%, #151926 100%);
             border: 1px solid rgba(52, 211, 153, 0.4);
-        }
-
-        .btn-cdi-pill {
-            background: rgba(251, 191, 36, 0.14);
-            color: var(--gold);
-            border: 1px solid rgba(251, 191, 36, 0.35);
-            padding: 4px 9px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .btn-cdi-pill:hover {
-            background: rgba(251, 191, 36, 0.25);
-            transform: translateY(-1px);
         }
 
         .toolbar {
@@ -411,7 +389,7 @@
 
         table {
             width: 100%;
-            min-width: 1140px;
+            min-width: 1160px;
             table-layout: fixed;
             border-collapse: collapse;
             text-align: left;
@@ -450,6 +428,10 @@
 
         tr.row-receita {
             background-color: rgba(52, 211, 153, 0.04);
+        }
+
+        tr.row-cdi {
+            background-color: rgba(251, 191, 36, 0.05);
         }
 
         tr.row-travada {
@@ -514,6 +496,15 @@
             color: var(--gold) !important;
         }
 
+        .cdi-sub-info {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-top: 2px;
+            line-height: 1.25;
+        }
+
         .badge-select {
             padding: 6px 10px;
             border-radius: 20px;
@@ -537,6 +528,7 @@
         .modo-pix { background-color: var(--mint-bg); color: var(--mint); }
         .modo-debito { background-color: var(--drew-bg); color: var(--drew-accent); }
         .modo-transf { background-color: var(--gold-bg); color: var(--gold); }
+        .modo-cdi { background-color: var(--gold-bg); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.35); }
 
         .envio-ok { background-color: var(--drew-bg); color: var(--drew-accent); }
         .envio-pendente { background-color: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
@@ -608,7 +600,7 @@
             color: var(--text-muted);
         }
 
-        /* Modais (Resumo IA e Caixinha CDI) */
+        /* Modal do Relatório Narrativo da IA */
         .ai-modal-overlay {
             position: fixed;
             inset: 0;
@@ -631,61 +623,6 @@
             overflow-y: auto;
             padding: 28px 30px;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-        }
-
-        .cdi-modal-card {
-            max-width: 460px;
-            border-color: rgba(251, 191, 36, 0.45);
-        }
-
-        .cdi-field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 14px;
-        }
-
-        .cdi-field label {
-            font-size: 12.5px;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-
-        .cdi-input {
-            width: 100%;
-            background: var(--bg-body);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 11px 14px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            outline: none;
-        }
-
-        .cdi-input:focus {
-            border-color: var(--gold);
-        }
-
-        .cdi-summary-box {
-            background: rgba(52, 211, 153, 0.08);
-            border: 1px solid rgba(52, 211, 153, 0.3);
-            border-radius: 14px;
-            padding: 14px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .cdi-summary-box span {
-            font-size: 13px;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        .cdi-summary-box strong {
-            font-size: 18px;
-            color: var(--mint);
         }
 
         .ai-modal-header {
@@ -774,11 +711,11 @@
                 padding: 0 !important;
             }
 
-            #lockScreen, #appContainer, .ai-modal-actions, #cdiModalOverlay {
+            #lockScreen, #appContainer, .ai-modal-actions {
                 display: none !important;
             }
 
-            #aiModalOverlay {
+            .ai-modal-overlay {
                 position: static !important;
                 display: block !important;
                 background: transparent !important;
@@ -865,7 +802,7 @@
         <div class="kpi-card">
             <span id="lblTotalContas">Total das Contas</span>
             <h2 id="totalContas" style="color: var(--text-main);">R$ 0,00</h2>
-            <small id="subTotalContas">Soma das despesas do período</small>
+            <small id="subTotalContas">0 despesa(s) no período</small>
         </div>
         <div class="kpi-card">
             <span id="lblAndrewEnviou">🇺🇸 Andrew Já Enviou</span>
@@ -882,13 +819,10 @@
             <h2 id="faltaLallyPagar" style="color: var(--crimson);">R$ 0,00</h2>
             <small id="subFaltaPagar">Contas ainda em aberto</small>
         </div>
-        <div class="kpi-card card-caixinha" id="cardCaixinha">
-            <div class="kpi-card-top">
-                <span id="lblCaixinha">🐷 Caixinha / Sobra</span>
-                <button class="btn-cdi-pill" id="btnAbrirCdi" onclick="abrirModalCdi()">📈 CDI</button>
-            </div>
-            <h2 id="saldoCaixinha" style="color: var(--mint);">R$ 0,00</h2>
-            <small id="subCaixinha">Entradas recebidas − despesas pagas</small>
+        <div class="kpi-card card-saldo" id="cardSaldo">
+            <span id="lblSaldo">💰 Saldo</span>
+            <h2 id="valorSaldo" style="color: var(--mint);">R$ 0,00</h2>
+            <small id="subSaldo">Entradas recebidas − despesas pagas</small>
         </div>
     </div>
 
@@ -902,6 +836,7 @@
                 <option value="Pix" id="optModoPix">💠 Pix</option>
                 <option value="DebitoAuto" id="optModoDebito">🔄 Débito Auto</option>
                 <option value="Transferencia" id="optModoTransf">🏦 Transferência</option>
+                <option value="Cofrinho115" id="optModoCdi">🐷 Cofrinho 115%</option>
             </select>
             <select id="filtroEnvio" class="filter-select" onchange="renderizarTabela()">
                 <option value="TODOS" id="optEnvioTodos">Envio Andrew: Todos</option>
@@ -923,11 +858,11 @@
                 <col style="width: 106px;">
                 <col style="width: 120px;">
                 <col style="width: 96px;">
-                <col style="width: 170px;">
+                <col style="width: 164px;">
+                <col style="width: 118px;">
+                <col style="width: 158px;">
                 <col style="width: 124px;">
-                <col style="width: 146px;">
-                <col style="width: 102px;">
-                <col style="width: 132px;">
+                <col style="width: 128px;">
                 <col style="width: 122px;">
                 <col style="width: 38px;">
             </colgroup>
@@ -952,34 +887,6 @@
 
     <div class="footer-note" id="footerNote">
         ✦ Lally & Drew ✦
-    </div>
-</div>
-
-<!-- Modal da Caixinha CDI (Mercado Livre 130%) -->
-<div class="ai-modal-overlay" id="cdiModalOverlay" onclick="if(event.target===this) fecharModalCdi()">
-    <div class="ai-modal-card cdi-modal-card">
-        <div class="ai-modal-header">
-            <div>
-                <h2 id="cdiModalTitle">📈 Caixinha Mercado Livre</h2>
-                <small id="cdiModalSubtitle">130% do CDI • Controle de aporte e rendimento</small>
-            </div>
-        </div>
-        <div class="cdi-field">
-            <label id="lblCdiAporte" for="inputCdiAporte">Quanto guardei no mês (R$)</label>
-            <input type="number" step="0.01" id="inputCdiAporte" class="cdi-input" placeholder="Ex: 189.74" oninput="atualizarPreviewCdi()">
-        </div>
-        <div class="cdi-field">
-            <label id="lblCdiSaldo" for="inputCdiSaldo">Saldo atual na caixinha com rendimento (R$)</label>
-            <input type="number" step="0.01" id="inputCdiSaldo" class="cdi-input" placeholder="Ex: 190.62" oninput="atualizarPreviewCdi()">
-        </div>
-        <div class="cdi-summary-box">
-            <span id="lblCdiRendimento">Rendimento acumulado</span>
-            <strong id="valorCdiRendimento">+ R$ 0,00</strong>
-        </div>
-        <div class="ai-modal-actions">
-            <button class="btn-primary" id="btnSalvarCdi" onclick="salvarDadosCdi()">Salvar Caixinha</button>
-            <button class="btn-secondary" id="btnFecharCdi" onclick="fecharModalCdi()">Fechar</button>
-        </div>
     </div>
 </div>
 
@@ -1011,6 +918,41 @@
     const idiomaSalvo = localStorage.getItem("lally_drew_lang");
     const navegadorIngles = (navigator.language || "").toLowerCase().startsWith("en");
     let lang = idiomaSalvo || (navegadorIngles ? "en" : "pt");
+
+    const TAXA_CDI_ANUAL = 14.65;
+
+    function contarDiasUteis(dataInicioStr) {
+        if (!dataInicioStr || dataInicioStr.length < 10) return 0;
+        const [ano, mes, dia] = dataInicioStr.split("-").map(Number);
+        const inicio = new Date(ano, mes - 1, dia);
+        const agora = new Date();
+        const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+        if (inicio >= hoje) return 0;
+
+        let diasUteis = 0;
+        const cursor = new Date(inicio);
+        cursor.setDate(cursor.getDate() + 1);
+        while (cursor <= hoje) {
+            const dow = cursor.getDay();
+            if (dow !== 0 && dow !== 6) diasUteis++;
+            cursor.setDate(cursor.getDate() + 1);
+        }
+        return diasUteis;
+    }
+
+    function calcularRendimentoCofrinho(valorAplicado, dataDepositoStr) {
+        const principal = parseFloat(valorAplicado) || 0;
+        if (principal <= 0) return { diasUteis: 0, rendimento: 0, total: 0 };
+
+        const diasUteis = contarDiasUteis(dataDepositoStr);
+        if (diasUteis <= 0) return { diasUteis: 0, rendimento: 0, total: principal };
+
+        const cdiDiario = Math.pow(1 + TAXA_CDI_ANUAL / 100, 1 / 252) - 1;
+        const fator115 = 1 + cdiDiario * 1.15;
+        const total = principal * Math.pow(fator115, diasUteis);
+        const rendimento = total - principal;
+        return { diasUteis, rendimento, total };
+    }
 
     const I18N = {
         pt: {
@@ -1053,18 +995,10 @@
             lblFaltaPagar: "🇧🇷 Falta Lally Pagar",
             subFaltaPagar: "Contas ainda em aberto",
             subTudoPago: "Todas as contas quitadas! ✦",
-            lblCaixinha: "🐷 Caixinha / Sobra",
-            btnAbrirCdi: "📈 CDI",
-            subCaixinhaPos: (ent, pag) => `Entrou ${ent} − saiu ${pag}`,
-            subCaixinhaNeg: (ent, pag) => `Saiu ${pag} vs. ${ent} que entrou`,
-            subCaixinhaComCdi: (cdiVal) => `Mercado Livre CDI: ${cdiVal}`,
-            cdiModalTitle: (mesNome) => `📈 Caixinha Mercado Livre (${mesNome})`,
-            cdiModalSubtitle: "130% do CDI • Controle de aporte e rendimento",
-            lblCdiAporte: "Quanto guardei no mês (R$)",
-            lblCdiSaldo: "Saldo atual na caixinha com rendimento (R$)",
-            lblCdiRendimento: "Rendimento acumulado",
-            btnSalvarCdi: "Salvar Caixinha",
-            btnFecharCdi: "Fechar",
+            lblSaldo: "💰 Saldo",
+            subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai}`,
+            subSaldoNeg: (ent, sai) => `Saiu ${sai} vs. ${ent} que entrou`,
+            subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
             searchPlaceholder: "🔍 Buscar lançamento, categoria...",
             optMesTodos: "Mês: Todos",
             optModoTodos: "Forma: Todas",
@@ -1072,6 +1006,7 @@
             optModoPix: "💠 Pix",
             optModoDebito: "🔄 Débito Auto",
             optModoTransf: "🏦 Transferência",
+            optModoCdi: "🐷 Cofrinho 115%",
             optEnvioTodos: "Envio Andrew: Todos",
             optEnvioOk: "Já Enviou",
             optEnvioPendente: "⏳ Falta Enviar",
@@ -1096,14 +1031,16 @@
             modoPix: "💠 Pix",
             modoDebito: "🔄 Débito Auto",
             modoTransf: "🏦 Transferência",
+            modoCdi: "🐷 Cofrinho 115%",
             envioSim: "Enviado",
             envioNao: "⏳ Falta enviar",
-            envioNa: "— N/A",
             stRecebido: "✓ Recebido",
+            stGuardado: "🐷 Rendendo",
             stPago: "✓ Paga",
             stPendente: "⏳ Pendente",
             farolRecebida: "💰 Recebida",
             farolAReceber: "⏳ A receber",
+            farolCdi: "🐷 115% CDI",
             farolPaga: "✓ Paga",
             farolSemData: "Sem data",
             farolNoPrazo: "No prazo",
@@ -1160,18 +1097,10 @@
             lblFaltaPagar: "🇧🇷 Lally Remaining to Pay",
             subFaltaPagar: "Bills still unpaid",
             subTudoPago: "All bills paid! ✦",
-            lblCaixinha: "🐷 Stash / Leftover",
-            btnAbrirCdi: "📈 CDI",
-            subCaixinhaPos: (ent, pag) => `In ${ent} − paid ${pag}`,
-            subCaixinhaNeg: (ent, pag) => `Paid ${pag} vs. ${ent} in`,
-            subCaixinhaComCdi: (cdiVal) => `Mercado Livre CDI: ${cdiVal}`,
-            cdiModalTitle: (mesNome) => `📈 Mercado Livre Stash (${mesNome})`,
-            cdiModalSubtitle: "130% CDI • Deposit & yield tracker",
-            lblCdiAporte: "Amount saved this month (R$)",
-            lblCdiSaldo: "Current stash balance with yield (R$)",
-            lblCdiRendimento: "Accumulated yield",
-            btnSalvarCdi: "Save Stash",
-            btnFecharCdi: "Close",
+            lblSaldo: "💰 Balance",
+            subSaldoPos: (ent, sai) => `In ${ent} − out ${sai}`,
+            subSaldoNeg: (ent, sai) => `Out ${sai} vs. ${ent} in`,
+            subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
             searchPlaceholder: "🔍 Search item, category...",
             optMesTodos: "Month: All",
             optModoTodos: "Method: All",
@@ -1179,6 +1108,7 @@
             optModoPix: "💠 Pix",
             optModoDebito: "🔄 Auto-Debit",
             optModoTransf: "🏦 Bank Transfer",
+            optModoCdi: "🐷 115% Stash",
             optEnvioTodos: "Andrew Transfer: All",
             optEnvioOk: "Sent",
             optEnvioPendente: "⏳ Pending Transfer",
@@ -1203,14 +1133,16 @@
             modoPix: "💠 Pix",
             modoDebito: "🔄 Auto-Debit",
             modoTransf: "🏦 Transfer",
+            modoCdi: "🐷 115% Stash",
             envioSim: "Sent",
             envioNao: "⏳ Not sent",
-            envioNa: "— N/A",
             stRecebido: "✓ Received",
+            stGuardado: "🐷 Yielding",
             stPago: "✓ Paid",
             stPendente: "⏳ Pending",
             farolRecebida: "💰 Received",
             farolAReceber: "⏳ Pending",
+            farolCdi: "🐷 115% CDI",
             farolPaga: "✓ Paid",
             farolSemData: "No date",
             farolNoPrazo: "On track",
@@ -1231,67 +1163,6 @@
 
     function t(key) {
         return I18N[lang][key];
-    }
-
-    function obterChaveMesCdi() {
-        const selectMes = document.getElementById("filtroMes");
-        const val = selectMes ? selectMes.value : "";
-        return (val && val !== "TODOS") ? val : obterDataHojeLocal().slice(0, 7);
-    }
-
-    function lerDadosCdi(mesKey) {
-        try {
-            const mapa = JSON.parse(localStorage.getItem("lally_cdi_box") || "{}");
-            return mapa[mesKey] || { aporte: 0, saldo: 0 };
-        } catch {
-            return { aporte: 0, saldo: 0 };
-        }
-    }
-
-    function abrirModalCdi() {
-        const mesKey = obterChaveMesCdi();
-        const dados = lerDadosCdi(mesKey);
-        document.getElementById("cdiModalTitle").innerText = t("cdiModalTitle")(formatarNomeMes(mesKey));
-        document.getElementById("cdiModalSubtitle").innerText = t("cdiModalSubtitle");
-        document.getElementById("lblCdiAporte").innerText = t("lblCdiAporte");
-        document.getElementById("lblCdiSaldo").innerText = t("lblCdiSaldo");
-        document.getElementById("lblCdiRendimento").innerText = t("lblCdiRendimento");
-        document.getElementById("btnSalvarCdi").innerText = t("btnSalvarCdi");
-        document.getElementById("btnFecharCdi").innerText = t("btnFecharCdi");
-
-        document.getElementById("inputCdiAporte").value = dados.aporte || "";
-        document.getElementById("inputCdiSaldo").value = dados.saldo || "";
-        atualizarPreviewCdi();
-        document.getElementById("cdiModalOverlay").style.display = "flex";
-    }
-
-    function fecharModalCdi() {
-        document.getElementById("cdiModalOverlay").style.display = "none";
-    }
-
-    function atualizarPreviewCdi() {
-        const aporte = parseFloat(document.getElementById("inputCdiAporte").value) || 0;
-        const saldo = parseFloat(document.getElementById("inputCdiSaldo").value) || 0;
-        const rend = saldo - aporte;
-        const el = document.getElementById("valorCdiRendimento");
-        const sinal = rend >= 0 ? "+ " : "- ";
-        el.innerText = `${sinal}${formatarMoeda(Math.abs(rend))}`;
-        el.style.color = rend >= 0 ? "var(--mint)" : "var(--crimson)";
-    }
-
-    function salvarDadosCdi() {
-        const mesKey = obterChaveMesCdi();
-        const aporte = parseFloat(document.getElementById("inputCdiAporte").value) || 0;
-        const saldo = parseFloat(document.getElementById("inputCdiSaldo").value) || 0;
-        try {
-            const mapa = JSON.parse(localStorage.getItem("lally_cdi_box") || "{}");
-            mapa[mesKey] = { aporte, saldo };
-            localStorage.setItem("lally_cdi_box", JSON.stringify(mapa));
-        } catch (e) {
-            console.error(e);
-        }
-        fecharModalCdi();
-        renderizarTabela();
     }
 
     function autoAjustarAltura(el) {
@@ -1367,14 +1238,14 @@
         document.getElementById("subAndrewEnviou").innerText = t("subAndrewEnviou");
         document.getElementById("lblFaltaAndrew").innerText = t("lblFaltaAndrew");
         document.getElementById("lblFaltaPagar").innerText = t("lblFaltaPagar");
-        document.getElementById("lblCaixinha").innerText = t("lblCaixinha");
-        document.getElementById("btnAbrirCdi").innerText = t("btnAbrirCdi");
+        document.getElementById("lblSaldo").innerText = t("lblSaldo");
         document.getElementById("campoBusca").placeholder = t("searchPlaceholder");
         document.getElementById("optModoTodos").innerText = t("optModoTodos");
         document.getElementById("optModoBoleto").innerText = t("optModoBoleto");
         document.getElementById("optModoPix").innerText = t("optModoPix");
         document.getElementById("optModoDebito").innerText = t("optModoDebito");
         document.getElementById("optModoTransf").innerText = t("optModoTransf");
+        document.getElementById("optModoCdi").innerText = t("optModoCdi");
         document.getElementById("optEnvioTodos").innerText = t("optEnvioTodos");
         document.getElementById("optEnvioOk").innerText = t("optEnvioOk");
         document.getElementById("optEnvioPendente").innerText = t("optEnvioPendente");
@@ -1418,12 +1289,16 @@
         const mesAlvo = status.mesAlvo;
         const nomeMes = formatarNomeMes(mesAlvo);
         const despesasMes = registros.filter(r => (r.tipo || "Despesa") === "Despesa" && obterMesAnoItem(r) === mesAlvo);
+        const entradasCdiMes = registros.filter(r => (r.tipo || "Despesa") === "Receita" && r.divisao === "Cofrinho115" && obterMesAnoItem(r) === mesAlvo);
 
         const totalMes = despesasMes.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
         const totalEnviado = despesasMes.filter(r => r.andrew_enviou).reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
         const faltaEnviar = totalMes - totalEnviado;
         const totalPago = despesasMes.filter(r => r.status === "Pago").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
         const faltaPagar = totalMes - totalPago;
+
+        const baseCdi = entradasCdiMes.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const totalCdi = entradasCdiMes.reduce((acc, r) => acc + calcularRendimentoCofrinho(r.valor, r.vencimento || r.data).total, 0);
 
         const fixas = despesasMes.filter(r => r.fixa);
         const avulsas = despesasMes.filter(r => !r.fixa);
@@ -1481,6 +1356,11 @@
                 : (isEn
                     ? `Andrew has transferred <strong>${formatarMoeda(totalEnviado)}</strong> so far (${faltaEnviar > 0.01 ? `<strong>${formatarMoeda(faltaEnviar)}</strong> remaining` : "all sent"}), and <strong>${formatarMoeda(faltaPagar)}</strong> remains open to be paid.`
                     : `Até o momento, o Andrew já transferiu <strong>${formatarMoeda(totalEnviado)}</strong> (${faltaEnviar > 0.01 ? `faltam <strong>${formatarMoeda(faltaEnviar)}</strong>` : "envio 100% concluído"}) e restam <strong>${formatarMoeda(faltaPagar)}</strong> em aberto para pagamento.`)
+            }${baseCdi > 0
+                ? (isEn
+                    ? ` Additionally, <strong>${formatarMoeda(baseCdi)}</strong> was saved in the 115% CDI stash (now at <strong>${formatarMoeda(totalCdi)}</strong> with yield).`
+                    : ` Além disso, <strong>${formatarMoeda(baseCdi)}</strong> foram guardados no cofrinho a 115% do CDI (saldo atualizado de <strong>${formatarMoeda(totalCdi)}</strong> com rendimento).`)
+                : ""
             }</p>
         </div>`;
 
@@ -1673,6 +1553,7 @@
 
     function normalizarModoPagamento(valor, tipo = "Despesa") {
         if (tipo === "Receita") {
+            if (valor === "Cofrinho115") return "Cofrinho115";
             return valor === "Pix" ? "Pix" : "Transferencia";
         }
         if (valor === "Pix") return "Pix";
@@ -1681,6 +1562,7 @@
     }
 
     function obterClasseModo(modoAtual) {
+        if (modoAtual === "Cofrinho115") return "modo-cdi";
         if (modoAtual === "Pix") return "modo-pix";
         if (modoAtual === "DebitoAuto") return "modo-debito";
         if (modoAtual === "Transferencia") return "modo-transf";
@@ -1707,6 +1589,9 @@
     function calcularFarol(item) {
         const tipo = item.tipo || "Despesa";
         if (tipo === "Receita") {
+            if (item.divisao === "Cofrinho115") {
+                return { texto: t("farolCdi"), classe: "prazo-amarelo" };
+            }
             return {
                 texto: item.status === "Pago" ? t("farolRecebida") : t("farolAReceber"),
                 classe: item.status === "Pago" ? "prazo-verde" : "prazo-neutro"
@@ -1732,7 +1617,7 @@
     function atualizarResumo(listaVisivel) {
         let totalContas = 0;
         let qtdDespesas = 0;
-        let entradasRecebidas = 0;
+        let entradasDisponiveis = 0;
         let despesasPagas = 0;
         let andrewJaEnviou = 0;
         let faltaAndrewEnviar = 0;
@@ -1743,8 +1628,8 @@
             const tipo = item.tipo || "Despesa";
 
             if (tipo === "Receita") {
-                if (item.status === "Pago") {
-                    entradasRecebidas += val;
+                if (item.status === "Pago" && item.divisao !== "Cofrinho115") {
+                    entradasDisponiveis += val;
                 }
             } else {
                 totalContas += val;
@@ -1764,8 +1649,7 @@
             }
         });
 
-        const sobraReal = entradasRecebidas - despesasPagas;
-        const dadosCdi = lerDadosCdi(obterChaveMesCdi());
+        const saldoEmConta = entradasDisponiveis - despesasPagas;
 
         document.getElementById("totalContas").innerText = formatarMoeda(totalContas);
         document.getElementById("subTotalContas").innerText = t("subTotalContas")(qtdDespesas);
@@ -1782,22 +1666,18 @@
         elFaltaPagar.style.color = faltaLallyPagar > 0.01 ? "var(--crimson)" : "var(--mint)";
         document.getElementById("subFaltaPagar").innerText = faltaLallyPagar > 0.01 ? t("subFaltaPagar") : t("subTudoPago");
 
-        const elCaixinha = document.getElementById("saldoCaixinha");
-        const cardCaixinha = document.getElementById("cardCaixinha");
-        elCaixinha.innerText = formatarMoeda(sobraReal);
+        const elSaldo = document.getElementById("valorSaldo");
+        const cardSaldo = document.getElementById("cardSaldo");
+        elSaldo.innerText = formatarMoeda(saldoEmConta);
 
-        if (sobraReal < -0.01) {
-            elCaixinha.style.color = "var(--crimson)";
-            cardCaixinha.style.borderColor = "rgba(244, 63, 94, 0.45)";
-            document.getElementById("subCaixinha").innerText = dadosCdi.saldo > 0
-                ? t("subCaixinhaComCdi")(formatarMoeda(dadosCdi.saldo))
-                : t("subCaixinhaNeg")(formatarMoeda(entradasRecebidas), formatarMoeda(despesasPagas));
+        if (saldoEmConta < -0.01) {
+            elSaldo.style.color = "var(--crimson)";
+            cardSaldo.style.borderColor = "rgba(244, 63, 94, 0.45)";
+            document.getElementById("subSaldo").innerText = t("subSaldoNeg")(formatarMoeda(entradasDisponiveis), formatarMoeda(despesasPagas));
         } else {
-            elCaixinha.style.color = "var(--mint)";
-            cardCaixinha.style.borderColor = "rgba(52, 211, 153, 0.45)";
-            document.getElementById("subCaixinha").innerText = dadosCdi.saldo > 0
-                ? t("subCaixinhaComCdi")(formatarMoeda(dadosCdi.saldo))
-                : t("subCaixinhaPos")(formatarMoeda(entradasRecebidas), formatarMoeda(despesasPagas));
+            elSaldo.style.color = "var(--mint)";
+            cardSaldo.style.borderColor = "rgba(52, 211, 153, 0.45)";
+            document.getElementById("subSaldo").innerText = t("subSaldoPos")(formatarMoeda(entradasDisponiveis), formatarMoeda(despesasPagas));
         }
     }
 
@@ -1831,7 +1711,7 @@
             const bateModo = filtroModo === "TODOS" || modoAtual === filtroModo;
             const bateEnvio = filtroEnvio === "TODOS"
                 || (filtroEnvio === "ENVIADO" && Boolean(item.andrew_enviou))
-                || (filtroEnvio === "PENDENTE" && !item.andrew_enviou && tipo === "Despesa");
+                || (filtroEnvio === "PENDENTE" && !item.andrew_enviou);
             const bateStatus = filtroStatus === "TODOS" || item.status === filtroStatus;
             return bateBusca && bateMes && bateModo && bateEnvio && bateStatus;
         });
@@ -1856,13 +1736,23 @@
             const travada = isLinhaTravada(item);
             const valorNum = parseFloat(item.valor) || 0;
             const modoAtual = normalizarModoPagamento(item.divisao, tipo);
+            const isCdi = tipo === "Receita" && modoAtual === "Cofrinho115";
 
-            if (tipo === "Receita") tr.classList.add("row-receita");
+            if (tipo === "Receita") tr.classList.add(isCdi ? "row-cdi" : "row-receita");
             if (travada) tr.classList.add("row-travada");
 
             const farol = calcularFarol(item);
             const desabilitarCampos = travada ? "disabled" : "";
             const classeModo = obterClasseModo(modoAtual);
+
+            const calcCdi = isCdi ? calcularRendimentoCofrinho(valorNum, item.vencimento || item.data) : null;
+            const subCdiHtml = (isCdi && valorNum > 0)
+                ? `<span class="cdi-sub-info">${t("subCdiLinha")(formatarMoeda(calcCdi.rendimento), formatarMoeda(calcCdi.total))}</span>`
+                : "";
+
+            const labelStatusPago = tipo === "Receita"
+                ? (isCdi ? t("stGuardado") : t("stRecebido"))
+                : t("stPago");
 
             tr.innerHTML = `
                 <td>
@@ -1893,6 +1783,7 @@
                         ? `<select class="badge-select ${classeModo}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'divisao', this.value)">
                             <option value="Transferencia" ${modoAtual === 'Transferencia' ? 'selected' : ''}>${t("modoTransf")}</option>
                             <option value="Pix" ${modoAtual === 'Pix' ? 'selected' : ''}>${t("modoPix")}</option>
+                            <option value="Cofrinho115" ${modoAtual === 'Cofrinho115' ? 'selected' : ''}>${t("modoCdi")}</option>
                            </select>`
                         : `<select class="badge-select ${classeModo}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'divisao', this.value)">
                             <option value="Boleto" ${modoAtual === 'Boleto' ? 'selected' : ''}>${t("modoBoleto")}</option>
@@ -1902,21 +1793,19 @@
                     }
                 </td>
                 <td>
-                    <input type="number" step="0.01" class="cell-input ${valorNum === 0 ? 'valor-zerado' : ''}" ${desabilitarCampos} style="color: ${tipo === 'Receita' ? 'var(--mint)' : 'var(--text-main)'}; font-weight: 700;" value="${valorNum}" onchange="editarCampo(${item.id}, 'valor', parseFloat(this.value) || 0)">
+                    <input type="number" step="0.01" class="cell-input ${valorNum === 0 ? 'valor-zerado' : ''}" ${desabilitarCampos} style="color: ${isCdi ? 'var(--gold)' : (tipo === 'Receita' ? 'var(--mint)' : 'var(--text-main)')}; font-weight: 700;" value="${valorNum}" onchange="editarCampo(${item.id}, 'valor', parseFloat(this.value) || 0)">
+                    ${subCdiHtml}
                 </td>
                 <td>
-                    ${tipo === "Receita"
-                        ? `<span class="prazo-badge prazo-neutro">${t("envioNa")}</span>`
-                        : `<select class="badge-select ${isEnviado ? 'envio-ok' : 'envio-pendente'}" onchange="editarCampo(${item.id}, 'andrew_enviou', this.value === 'true')">
-                            <option value="false" ${!isEnviado ? 'selected' : ''}>${t("envioNao")}</option>
-                            <option value="true" ${isEnviado ? 'selected' : ''}>${t("envioSim")}</option>
-                           </select>`
-                    }
+                    <select class="badge-select ${isEnviado ? 'envio-ok' : 'envio-pendente'}" onchange="editarCampo(${item.id}, 'andrew_enviou', this.value === 'true')">
+                        <option value="false" ${!isEnviado ? 'selected' : ''}>${t("envioNao")}</option>
+                        <option value="true" ${isEnviado ? 'selected' : ''}>${t("envioSim")}</option>
+                    </select>
                 </td>
                 <td>
                     <select class="badge-select ${item.status === 'Pago' ? 'status-pago' : 'status-pendente'}" onchange="editarCampo(${item.id}, 'status', this.value)">
                         <option value="Pendente" ${item.status === 'Pendente' ? 'selected' : ''}>${t("stPendente")}</option>
-                        <option value="Pago" ${item.status === 'Pago' ? 'selected' : ''}>${tipo === 'Receita' ? t("stRecebido") : t("stPago")}</option>
+                        <option value="Pago" ${item.status === 'Pago' ? 'selected' : ''}>${labelStatusPago}</option>
                     </select>
                 </td>
                 <td>
