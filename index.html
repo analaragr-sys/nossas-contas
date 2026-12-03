@@ -946,7 +946,7 @@
             </div>
             <h2 id="totalCofrinho" style="color: var(--gold);">R$ 0,00</h2>
             <div class="drawer-content">
-                <div id="subCofrinho">Aplicado: R$ 0,00 • Rendimento CDI: +R$ 0,00</div>
+                <div id="subCofrinho">Guardado no mês: R$ 0,00 • CDI: +R$ 0,00</div>
                 <div class="cofrinho-prev-row" onclick="event.stopPropagation()">
                     <span id="lblSaldoAnteriorCofrinho">+ Saldo anterior (R$)</span>
                     <input type="text" inputmode="decimal" id="inputSaldoAnteriorCofrinho" class="cofrinho-prev-input" value="0,00" onfocus="this.select()" onblur="salvarSaldoAnteriorCofrinho(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
@@ -1049,15 +1049,62 @@
     let lang = idiomaSalvo || (navegadorIngles ? "en" : "pt");
 
     const TAXA_CDI_ANUAL = 14.65;
+    const CONFIG_COFRINHO_ID = 1;
     let saldoAnteriorCofrinho = parseFloat(localStorage.getItem("lally_cofrinho_anterior")) || 0;
     document.getElementById("inputSaldoAnteriorCofrinho").value = saldoAnteriorCofrinho.toFixed(2).replace(".", ",");
 
-    function salvarSaldoAnteriorCofrinho(input) {
+    function isRegistroConfig(item) {
+        return Number(item.id) === CONFIG_COFRINHO_ID || item.tipo === "ConfigCofrinho";
+    }
+
+    function sincronizarConfigDaNuvem() {
+        const cfg = registros.find(isRegistroConfig);
+        if (cfg) {
+            saldoAnteriorCofrinho = parseFloat(cfg.valor) || 0;
+            localStorage.setItem("lally_cofrinho_anterior", String(saldoAnteriorCofrinho));
+            const input = document.getElementById("inputSaldoAnteriorCofrinho");
+            if (input && document.activeElement !== input) {
+                input.value = saldoAnteriorCofrinho.toFixed(2).replace(".", ",");
+            }
+        }
+    }
+
+    async function salvarSaldoAnteriorCofrinho(input) {
         const num = parseValorContabil(input.value);
         saldoAnteriorCofrinho = num;
         localStorage.setItem("lally_cofrinho_anterior", String(num));
         input.value = num.toFixed(2).replace(".", ",");
         renderizarTabela();
+
+        setStatus(t("statusSaving"), "#fbbf24");
+        const cfgPayload = {
+            id: CONFIG_COFRINHO_ID,
+            fixa: false,
+            tipo: "ConfigCofrinho",
+            data: "2000-01-01",
+            vencimento: "",
+            descricao: "Saldo Anterior Cofrinho",
+            categoria: "Config",
+            pagou: "Lally",
+            divisao: "Cofrinho115",
+            valor: num,
+            andrew_enviou: false,
+            status: "Pago"
+        };
+
+        const idx = registros.findIndex(isRegistroConfig);
+        if (idx !== -1) {
+            registros[idx].valor = num;
+        } else {
+            registros.push(cfgPayload);
+        }
+
+        const { error } = await db
+            .from("lancamentos")
+            .upsert([cfgPayload], { onConflict: "id" });
+
+        if (!error) setStatus(t("statusSync"), "#34d399");
+        else setStatus(t("statusErrSave"), "#f43f5e");
     }
 
     function toggleGaveta(el) {
@@ -1478,8 +1525,9 @@
 
         const mesAlvo = status.mesAlvo;
         const nomeMes = formatarNomeMes(mesAlvo);
-        const despesasMes = registros.filter(r => (r.tipo || "Despesa") === "Despesa" && obterMesAnoItem(r) === mesAlvo);
-        const entradasCdiMes = registros.filter(r => (r.tipo || "Despesa") === "Receita" && r.divisao === "Cofrinho115" && obterMesAnoItem(r) === mesAlvo);
+        const visiveis = registros.filter(r => !isRegistroConfig(r));
+        const despesasMes = visiveis.filter(r => (r.tipo || "Despesa") === "Despesa" && obterMesAnoItem(r) === mesAlvo);
+        const entradasCdiMes = visiveis.filter(r => (r.tipo || "Despesa") === "Receita" && r.divisao === "Cofrinho115" && obterMesAnoItem(r) === mesAlvo);
 
         const totalMes = despesasMes.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
         const totalEnviado = despesasMes.filter(r => r.andrew_enviou).reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
@@ -1499,10 +1547,10 @@
         const totalPix = despesasMes.filter(r => normalizarModoPagamento(r.divisao, "Despesa") === "Pix").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
         const totalDebito = despesasMes.filter(r => normalizarModoPagamento(r.divisao, "Despesa") === "DebitoAuto").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
 
-        const todosMeses = Array.from(new Set(registros.filter(r => (r.tipo || "Despesa") === "Despesa").map(obterMesAnoItem).filter(Boolean))).sort();
+        const todosMeses = Array.from(new Set(visiveis.filter(r => (r.tipo || "Despesa") === "Despesa").map(obterMesAnoItem).filter(Boolean))).sort();
         const idxAtual = todosMeses.indexOf(mesAlvo);
         const mesAnterior = idxAtual > 0 ? todosMeses[idxAtual - 1] : null;
-        const despesasAnt = mesAnterior ? registros.filter(r => (r.tipo || "Despesa") === "Despesa" && obterMesAnoItem(r) === mesAnterior) : [];
+        const despesasAnt = mesAnterior ? visiveis.filter(r => (r.tipo || "Despesa") === "Despesa" && obterMesAnoItem(r) === mesAnterior) : [];
         const totalAnt = despesasAnt.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
 
         const top3 = [...despesasMes].sort((a, b) => (parseFloat(b.valor) || 0) - (parseFloat(a.valor) || 0)).slice(0, 3);
@@ -1673,6 +1721,7 @@
 
         if (!error) {
             registros = data || [];
+            sincronizarConfigDaNuvem();
             atualizarFiltroMeses();
             atualizarBotaoIA();
             renderizarTabela();
@@ -1720,7 +1769,7 @@
         const valorAtual = select.value;
         const mesesSet = new Set();
 
-        registros.forEach(r => {
+        registros.filter(r => !isRegistroConfig(r)).forEach(r => {
             const m = obterMesAnoItem(r);
             if (m) mesesSet.add(m);
         });
@@ -1904,6 +1953,8 @@
         tbody.innerHTML = "";
 
         const filtrados = registros.filter(item => {
+            if (isRegistroConfig(item)) return false;
+
             const tipo = item.tipo || "Despesa";
             const desc = (item.descricao || "").toLowerCase();
             const cat = (item.categoria || "").toLowerCase();
@@ -2045,12 +2096,13 @@
 
     async function gerarProximoMes() {
         const filtroMes = document.getElementById("filtroMes").value;
-        const mesesExistentes = Array.from(new Set(registros.map(obterMesAnoItem).filter(Boolean))).sort();
+        const visiveis = registros.filter(r => !isRegistroConfig(r));
+        const mesesExistentes = Array.from(new Set(visiveis.map(obterMesAnoItem).filter(Boolean))).sort();
         const mesBase = (filtroMes && filtroMes !== "TODOS")
             ? filtroMes
             : (mesesExistentes[mesesExistentes.length - 1] || obterDataHojeLocal().slice(0, 7));
 
-        const fixasDoMes = registros.filter(r => r.fixa && obterMesAnoItem(r) === mesBase);
+        const fixasDoMes = visiveis.filter(r => r.fixa && obterMesAnoItem(r) === mesBase);
         if (fixasDoMes.length === 0) {
             alert(t("semFixasAviso"));
             return;
