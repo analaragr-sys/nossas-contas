@@ -453,6 +453,17 @@
             flex-wrap: wrap;
         }
 
+        .toolbar-top-mobile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: auto;
+        }
+
+        .btn-toggle-filtros {
+            display: none;
+        }
+
         .search-box, .filter-select {
             background-color: var(--bg-card);
             border: 1px solid var(--border);
@@ -517,7 +528,7 @@
             overflow-wrap: break-word;
         }
 
-        .mobile-label {
+        .mobile-label, .mobile-card-summary {
             display: none;
         }
 
@@ -713,45 +724,53 @@
             color: var(--text-muted);
         }
 
+        /* =========================================================
+           MOBILE COMPACTO ESTILO APP DE BANCO (iPhone, Pixel, Samsung, Motorola)
+           ========================================================= */
         @media (max-width: 768px) {
             body {
-                padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+                padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
             }
 
             header {
-                padding: 16px;
-                border-radius: 18px;
-                gap: 14px;
-                margin-bottom: 14px;
+                padding: 13px 14px;
+                border-radius: 16px;
+                gap: 10px;
+                margin-bottom: 12px;
             }
 
             .header-top {
-                align-items: flex-start;
+                align-items: center;
             }
 
             .title-group h1 {
-                font-size: 20px;
-                gap: 8px;
+                font-size: 18px;
+                gap: 6px;
             }
 
             .tag-casal {
-                font-size: 10px;
-                padding: 3px 9px;
+                display: none;
             }
 
             .title-group p {
-                font-size: 12px;
+                font-size: 11.5px;
+                margin-top: 2px;
             }
 
             .header-top-right {
-                margin-left: 0;
+                margin-left: auto;
+            }
+
+            .header-top-right button {
+                padding: 7px 10px;
+                font-size: 12px;
             }
 
             .header-bottom {
                 flex-direction: column;
                 align-items: stretch;
-                gap: 10px;
-                padding-top: 12px;
+                gap: 8px;
+                padding-top: 10px;
             }
 
             .actions-left {
@@ -762,11 +781,10 @@
             }
 
             .actions-left button {
-                padding: 10px 6px;
-                font-size: 12px;
-                white-space: normal;
-                line-height: 1.2;
-                min-height: 42px;
+                padding: 8px 4px;
+                font-size: 11.5px;
+                white-space: nowrap;
+                min-height: 36px;
             }
 
             .actions-right {
@@ -777,30 +795,31 @@
             }
 
             .actions-right button {
-                padding: 12px 10px;
-                font-size: 14px;
-                min-height: 46px;
+                padding: 10px 8px;
+                font-size: 13.5px;
+                min-height: 42px;
             }
 
+            /* Gavetas compactas 2x3 */
             .kpi-grid {
                 grid-template-columns: repeat(2, 1fr);
-                gap: 9px;
-                margin-bottom: 14px;
+                gap: 8px;
+                margin-bottom: 12px;
             }
 
             .kpi-drawer {
-                padding: 12px 13px;
-                border-radius: 14px;
+                padding: 10px 12px;
+                border-radius: 13px;
             }
 
             .drawer-header span {
-                font-size: 10px;
+                font-size: 9.5px;
                 line-height: 1.2;
             }
 
             .kpi-drawer h2 {
-                font-size: 17px;
-                margin-top: 5px;
+                font-size: 16px;
+                margin-top: 3px;
             }
 
             .cofrinho-prev-input {
@@ -810,33 +829,63 @@
                 margin-top: 4px;
             }
 
+            /* Toolbar enxuta: Busca + Botão Filtros */
             .toolbar {
                 flex-direction: column;
                 align-items: stretch;
                 gap: 8px;
-                margin-bottom: 14px;
+                margin-bottom: 12px;
             }
 
-            .search-box {
-                width: 100%;
-                font-size: 16px;
-                min-height: 44px;
-            }
-
-            .filter-group {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
+            .toolbar-top-mobile {
+                display: flex;
                 gap: 8px;
                 width: 100%;
             }
 
-            .filter-select {
-                width: 100%;
-                font-size: 14px;
-                min-height: 42px;
-                padding: 8px 10px;
+            .search-box {
+                flex: 1;
+                width: auto;
+                font-size: 16px;
+                min-height: 40px;
+                padding: 8px 12px;
             }
 
+            .btn-toggle-filtros {
+                display: inline-flex;
+                background-color: var(--bg-card);
+                color: var(--text-main);
+                border: 1px solid var(--border);
+                padding: 0 12px;
+                min-height: 40px;
+                font-size: 12.5px;
+                border-radius: 12px;
+            }
+
+            .btn-toggle-filtros.ativo {
+                border-color: var(--lally-accent);
+                color: var(--lally-accent);
+            }
+
+            .filter-group {
+                display: none;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                width: 100%;
+            }
+
+            .filter-group.aberto {
+                display: grid;
+            }
+
+            .filter-select {
+                width: 100%;
+                font-size: 13px;
+                min-height: 38px;
+                padding: 6px 8px;
+            }
+
+            /* Lista limpa estilo extrato de banco */
             .table-wrapper {
                 background: transparent;
                 border: none;
@@ -857,32 +906,130 @@
             tbody {
                 display: flex;
                 flex-direction: column;
-                gap: 12px;
+                gap: 8px;
             }
 
             tbody tr {
                 background-color: var(--bg-card);
                 border: 1px solid var(--border);
-                border-radius: 18px;
-                padding: 14px;
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-                box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+                border-radius: 14px;
+                padding: 11px 12px;
+                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
                 position: relative;
             }
 
             tbody tr.row-receita {
-                background: linear-gradient(160deg, rgba(52, 211, 153, 0.08) 0%, var(--bg-card) 45%);
+                background: linear-gradient(160deg, rgba(52, 211, 153, 0.08) 0%, var(--bg-card) 55%);
                 border-color: rgba(52, 211, 153, 0.35);
             }
 
             tbody tr.row-cdi {
-                background: linear-gradient(160deg, rgba(251, 191, 36, 0.09) 0%, var(--bg-card) 45%);
+                background: linear-gradient(160deg, rgba(251, 191, 36, 0.09) 0%, var(--bg-card) 55%);
                 border-color: rgba(251, 191, 36, 0.4);
             }
 
+            /* Resumo compacto sempre visível (2 linhas limpas) */
+            .mobile-card-summary {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .mcs-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 10px;
+                cursor: pointer;
+            }
+
+            .mcs-info {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .mcs-title {
+                font-size: 14.5px;
+                font-weight: 700;
+                color: var(--text-main);
+                line-height: 1.25;
+                word-break: break-word;
+            }
+
+            .mcs-meta {
+                font-size: 11.5px;
+                color: var(--text-muted);
+                margin-top: 3px;
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .mcs-right {
+                text-align: right;
+                flex-shrink: 0;
+            }
+
+            .mcs-val {
+                font-size: 15px;
+                font-weight: 800;
+                font-variant-numeric: tabular-nums;
+            }
+
+            .mcs-sub {
+                font-size: 10.5px;
+                color: var(--gold);
+                font-weight: 700;
+                margin-top: 2px;
+            }
+
+            .mcs-expand-hint {
+                font-size: 10.5px;
+                color: var(--text-muted);
+                margin-top: 2px;
+            }
+
+            .mcs-quick-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                padding-top: 8px;
+                border-top: 1px solid rgba(42, 50, 74, 0.55);
+            }
+
+            .mcs-quick-actions .badge-select {
+                width: 100%;
+                min-height: 33px;
+                padding: 4px 8px;
+                font-size: 11.5px;
+                border-radius: 10px;
+            }
+
+            /* Campos completos ficam escondidos até tocar para editar */
             tbody tr td {
+                display: none;
+            }
+
+            tbody tr.mobile-editando {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 9px;
+                padding-top: 12px;
+                border-color: var(--lally-accent);
+            }
+
+            tbody tr.mobile-editando .mobile-card-summary {
+                grid-column: 1 / 3;
+                padding-bottom: 8px;
+                border-bottom: 1px dashed rgba(125, 211, 252, 0.3);
+            }
+
+            tbody tr.mobile-editando .mcs-quick-actions {
+                display: none;
+            }
+
+            tbody tr.mobile-editando td {
                 border: none;
                 padding: 0;
                 display: flex;
@@ -896,108 +1043,60 @@
                 font-size: 10px;
                 font-weight: 700;
                 text-transform: uppercase;
-                letter-spacing: 0.6px;
+                letter-spacing: 0.5px;
                 color: var(--text-muted);
-                margin-bottom: 4px;
+                margin-bottom: 3px;
             }
 
-            td.col-fixa {
-                grid-column: 1 / 2;
-            }
-
-            td.col-tipo {
-                grid-column: 2 / 3;
-                padding-right: 36px;
-            }
-
+            td.col-fixa { grid-column: 1 / 2; }
+            td.col-tipo { grid-column: 2 / 3; }
+            td.col-desc { grid-column: 1 / 3; }
+            td.col-cat { grid-column: 1 / 2; }
+            td.col-venc { grid-column: 2 / 3; }
+            td.col-valor { grid-column: 1 / 2; }
+            td.col-modo { grid-column: 2 / 3; }
+            td.col-andrew { grid-column: 1 / 2; }
+            td.col-status { grid-column: 2 / 3; }
+            td.col-prazo { display: none !important; }
             td.col-acoes {
-                position: absolute;
-                top: 12px;
-                right: 12px;
-                width: auto;
-            }
-
-            td.col-prazo {
                 grid-column: 1 / 3;
                 flex-direction: row;
-                align-items: center;
-                justify-content: space-between;
-                background: rgba(13, 15, 23, 0.45);
-                padding: 7px 10px;
-                border-radius: 10px;
-            }
-
-            td.col-prazo .mobile-label {
-                margin-bottom: 0;
-            }
-
-            td.col-desc {
-                grid-column: 1 / 3;
-            }
-
-            td.col-cat {
-                grid-column: 1 / 2;
-            }
-
-            td.col-venc {
-                grid-column: 2 / 3;
-            }
-
-            td.col-valor {
-                grid-column: 1 / 2;
-            }
-
-            td.col-modo {
-                grid-column: 2 / 3;
-            }
-
-            td.col-andrew {
-                grid-column: 1 / 2;
-            }
-
-            td.col-status {
-                grid-column: 2 / 3;
+                justify-content: flex-end;
+                padding-top: 4px;
             }
 
             .cell-input,
             .cell-textarea {
                 font-size: 16px;
                 text-align: left;
-                background-color: rgba(13, 15, 23, 0.55);
-                border: 1px solid rgba(42, 50, 74, 0.85);
-                padding: 9px 10px;
+                background-color: rgba(13, 15, 23, 0.65);
+                border: 1px solid rgba(42, 50, 74, 0.9);
+                padding: 8px 10px;
                 border-radius: 10px;
-                min-height: 42px;
-            }
-
-            .money-input {
-                font-size: 16px;
-                font-weight: 800;
+                min-height: 40px;
             }
 
             .cdi-sub-info {
                 text-align: left;
-                font-size: 11.5px;
-                margin-top: 4px;
+                font-size: 11px;
+                margin-top: 3px;
             }
 
-            .badge-select,
-            .btn-fixa-toggle {
+            tbody tr.mobile-editando .badge-select,
+            tbody tr.mobile-editando .btn-fixa-toggle {
                 width: 100%;
-                min-height: 40px;
-                font-size: 13px;
-                border-radius: 12px;
-                padding: 8px 10px;
+                min-height: 38px;
+                font-size: 12.5px;
+                border-radius: 10px;
+                padding: 6px 8px;
             }
 
-            .prazo-badge {
-                padding: 4px 10px;
-                font-size: 11.5px;
-            }
-
-            .btn-delete, .lock-badge {
-                min-width: 34px;
-                min-height: 34px;
+            .btn-delete {
+                background-color: rgba(244, 63, 94, 0.12);
+                color: #fda4af;
+                padding: 7px 14px;
+                font-size: 12.5px;
+                border-radius: 10px;
             }
 
             .ai-modal-card {
@@ -1266,8 +1365,11 @@
     </div>
 
     <div class="toolbar">
-        <input type="text" id="campoBusca" class="search-box" placeholder="🔍 Buscar lançamento, categoria..." onkeyup="renderizarTabela()">
-        <div class="filter-group">
+        <div class="toolbar-top-mobile">
+            <input type="text" id="campoBusca" class="search-box" placeholder="🔍 Buscar lançamento, categoria..." onkeyup="renderizarTabela()">
+            <button type="button" class="btn-toggle-filtros" id="btnToggleFiltros" onclick="toggleFiltrosMobile()">⚙️ Filtros ▾</button>
+        </div>
+        <div class="filter-group" id="filterGroup">
             <select id="filtroMes" class="filter-select" onchange="aoMudarMes()"></select>
             <select id="filtroModo" class="filter-select" onchange="renderizarTabela()">
                 <option value="TODOS" id="optModoTodos">Forma: Todas</option>
@@ -1352,6 +1454,7 @@
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let registros = [];
     let realtimeIniciado = false;
+    let linhaExpandidaMobileId = null;
 
     const idiomaSalvo = localStorage.getItem("lally_drew_lang");
     const navegadorIngles = (navigator.language || "").toLowerCase().startsWith("en");
@@ -1361,6 +1464,24 @@
     const CONFIG_COFRINHO_ID = 1;
     let saldoAnteriorCofrinho = parseFloat(localStorage.getItem("lally_cofrinho_anterior")) || 0;
     document.getElementById("inputSaldoAnteriorCofrinho").value = saldoAnteriorCofrinho.toFixed(2).replace(".", ",");
+
+    function toggleFiltrosMobile() {
+        const fg = document.getElementById("filterGroup");
+        const btn = document.getElementById("btnToggleFiltros");
+        fg.classList.toggle("aberto");
+        btn.classList.toggle("ativo");
+    }
+
+    function toggleEdicaoMobile(id) {
+        linhaExpandidaMobileId = (linhaExpandidaMobileId === id) ? null : id;
+        renderizarTabela();
+    }
+
+    function formatarDataCurta(yyyyMmDd) {
+        if (!yyyyMmDd || yyyyMmDd.length < 10) return "";
+        const [ano, mes, dia] = yyyyMmDd.split("-");
+        return lang === "en" ? `${mes}/${dia}/${ano}` : `${dia}/${mes}/${ano}`;
+    }
 
     function isRegistroConfig(item) {
         return Number(item.id) === CONFIG_COFRINHO_ID || item.tipo === "ConfigCofrinho";
@@ -1509,10 +1630,13 @@
             btnPrintReport: "🖨️ Salvar Relatório em PDF",
             btnCloseReport: "Fechar",
             btnRefresh: "🔄 Atualizar",
-            btnGerarFixas: "🔁 Gerar Próximo Mês",
-            btnAddEntrada: "+ Nova Entrada",
-            btnAddDespesa: "+ Nova Despesa",
+            btnGerarFixas: "🔁 Próx. Mês",
+            btnAddEntrada: "+ Entrada",
+            btnAddDespesa: "+ Despesa",
             btnLogout: "🔒 Sair",
+            btnFiltros: "⚙️ Filtros ▾",
+            tapEditHint: "Toque para editar ▾",
+            tapCloseHint: "Fechar edição ▴",
             statusSync: "Nosso controle financeiro • Cofre trancado",
             statusSyncing: "Sincronizando...",
             statusSaving: "Salvando...",
@@ -1540,7 +1664,7 @@
             subCofrinho: (base, rend) => `Guardado no mês: ${base} • CDI: +${rend}`,
             lblSaldoAnteriorCofrinho: "+ Saldo anterior (R$)",
             subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
-            searchPlaceholder: "🔍 Buscar lançamento, categoria...",
+            searchPlaceholder: "🔍 Buscar...",
             optMesTodos: "Mês: Todos",
             optModoTodos: "Forma: Todas",
             optModoBoleto: "📄 Boleto",
@@ -1548,10 +1672,10 @@
             optModoDebito: "🔄 Débito Auto",
             optModoTransf: "🏦 Transferência",
             optModoCdi: "🐷 Cofrinho 115%",
-            optEnvioTodos: "Envio Andrew: Todos",
+            optEnvioTodos: "Andrew: Todos",
             optEnvioOk: "Já Enviou",
             optEnvioPendente: "⏳ Falta Enviar",
-            optStatusTodos: "Pagamento: Todos",
+            optStatusTodos: "Lally: Todos",
             optStatusPago: "✓ Lally Pagou",
             optStatusPendente: "⏳ Falta Pagar",
             thFixa: "Fixa?",
@@ -1573,12 +1697,12 @@
             modoDebito: "🔄 Débito Auto",
             modoTransf: "🏦 Transferência",
             modoCdi: "🐷 Cofrinho 115%",
-            envioSim: "Enviado",
-            envioNao: "⏳ Falta enviar",
+            envioSim: "Andrew: Enviado",
+            envioNao: "Andrew: Falta",
             stRecebido: "✓ Recebido",
             stGuardado: "🐷 Rendendo",
-            stPago: "✓ Paga",
-            stPendente: "⏳ Pendente",
+            stPago: "Lally: ✓ Paga",
+            stPendente: "Lally: ⏳ Falta",
             farolRecebida: "💰 Recebida",
             farolAReceber: "⏳ A receber",
             farolCdi: "🐷 115% CDI",
@@ -1591,7 +1715,7 @@
             novoEntradaCat: "Envio",
             novoDespesaDesc: "Nova despesa",
             novoDespesaCat: "Geral",
-            removeTitle: "Remover",
+            removeTitle: "Remover lançamento",
             lockTooltip: "Fatura quitada há mais de 24h. Mude o status para Pendente se precisar editar ou remover.",
             semFixasAviso: "Marque pelo menos um lançamento como '📌 Fixa' antes de gerar o próximo mês.",
             confirmarGerar: (qtd, mesNome) => `Gerar ${qtd} conta(s) fixa(s) para ${mesNome} com valor zerado para preencher?`,
@@ -1614,10 +1738,13 @@
             btnPrintReport: "🖨️ Save Report as PDF",
             btnCloseReport: "Close",
             btnRefresh: "🔄 Refresh",
-            btnGerarFixas: "🔁 Generate Next Month",
-            btnAddEntrada: "+ New Income",
-            btnAddDespesa: "+ New Expense",
+            btnGerarFixas: "🔁 Next Month",
+            btnAddEntrada: "+ Income",
+            btnAddDespesa: "+ Expense",
             btnLogout: "🔒 Lock",
+            btnFiltros: "⚙️ Filters ▾",
+            tapEditHint: "Tap to edit ▾",
+            tapCloseHint: "Close edit ▴",
             statusSync: "Our shared finances • Vault locked",
             statusSyncing: "Syncing...",
             statusSaving: "Saving...",
@@ -1645,7 +1772,7 @@
             subCofrinho: (base, rend) => `Saved this month: ${base} • CDI: +${rend}`,
             lblSaldoAnteriorCofrinho: "+ Prior balance (R$)",
             subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
-            searchPlaceholder: "🔍 Search item, category...",
+            searchPlaceholder: "🔍 Search...",
             optMesTodos: "Month: All",
             optModoTodos: "Method: All",
             optModoBoleto: "📄 Boleto",
@@ -1653,11 +1780,11 @@
             optModoDebito: "🔄 Auto-Debit",
             optModoTransf: "🏦 Bank Transfer",
             optModoCdi: "🐷 115% Stash",
-            optEnvioTodos: "Andrew Transfer: All",
+            optEnvioTodos: "Andrew: All",
             optEnvioOk: "Sent",
-            optEnvioPendente: "⏳ Pending Transfer",
-            optStatusTodos: "Payment: All",
-            optStatusPago: "✓ Lally Paid",
+            optEnvioPendente: "⏳ Pending",
+            optStatusTodos: "Lally: All",
+            optStatusPago: "✓ Paid",
             optStatusPendente: "⏳ Unpaid",
             thFixa: "Fixed?",
             thTipo: "Type",
@@ -1678,12 +1805,12 @@
             modoDebito: "🔄 Auto-Debit",
             modoTransf: "🏦 Transfer",
             modoCdi: "🐷 115% Stash",
-            envioSim: "Sent",
-            envioNao: "⏳ Not sent",
+            envioSim: "Andrew: Sent",
+            envioNao: "Andrew: Pending",
             stRecebido: "✓ Received",
             stGuardado: "🐷 Yielding",
-            stPago: "✓ Paid",
-            stPendente: "⏳ Pending",
+            stPago: "Lally: ✓ Paid",
+            stPendente: "Lally: ⏳ Unpaid",
             farolRecebida: "💰 Received",
             farolAReceber: "⏳ Pending",
             farolCdi: "🐷 115% CDI",
@@ -1696,7 +1823,7 @@
             novoEntradaCat: "Transfer",
             novoDespesaDesc: "New expense",
             novoDespesaCat: "General",
-            removeTitle: "Delete",
+            removeTitle: "Delete item",
             lockTooltip: "Paid & confirmed for over 24h. Switch status back to Pending if you need to edit or delete.",
             semFixasAviso: "Mark at least one item as '📌 Fixed' before generating next month.",
             confirmarGerar: (qtd, mesNome) => `Generate ${qtd} fixed item(s) for ${mesNome} with R$ 0.00 amount ready to fill in?`,
@@ -1776,6 +1903,7 @@
         document.getElementById("btnAddEntrada").innerText = t("btnAddEntrada");
         document.getElementById("btnAddDespesa").innerText = t("btnAddDespesa");
         document.getElementById("btnLogout").innerText = t("btnLogout");
+        document.getElementById("btnToggleFiltros").innerText = t("btnFiltros");
         document.getElementById("statusTexto").innerText = t("statusSync");
         document.getElementById("lblTotalContas").innerText = t("lblTotalContas");
         document.getElementById("lblAndrewEnviou").innerText = t("lblAndrewEnviou");
@@ -2301,9 +2429,11 @@
             const valorNum = parseFloat(item.valor) || 0;
             const modoAtual = normalizarModoPagamento(item.divisao, tipo);
             const isCdi = tipo === "Receita" && modoAtual === "Cofrinho115";
+            const editandoMobile = linhaExpandidaMobileId === item.id;
 
             if (tipo === "Receita") tr.classList.add(isCdi ? "row-cdi" : "row-receita");
             if (travada) tr.classList.add("row-travada");
+            if (editandoMobile) tr.classList.add("mobile-editando");
 
             const farol = calcularFarol(item);
             const desabilitarCampos = travada ? "disabled" : "";
@@ -2318,7 +2448,37 @@
                 ? (isCdi ? t("stGuardado") : t("stRecebido"))
                 : t("stPago");
 
+            const corValor = isCdi ? "var(--gold)" : (tipo === "Receita" ? "var(--mint)" : "var(--text-main)");
+            const dataCurta = formatarDataCurta(item.vencimento || item.data || "");
+
             tr.innerHTML = `
+                <div class="mobile-card-summary">
+                    <div class="mcs-top" onclick="toggleEdicaoMobile(${item.id})">
+                        <div class="mcs-info">
+                            <div class="mcs-title">${isFixa ? "📌 " : ""}${escaparHtml(item.descricao)}</div>
+                            <div class="mcs-meta">
+                                <span>${escaparHtml(item.categoria)}</span>
+                                ${dataCurta ? `<span>• ${dataCurta}</span>` : ""}
+                                <span>• ${farol.texto}</span>
+                            </div>
+                        </div>
+                        <div class="mcs-right">
+                            <div class="mcs-val" style="color: ${corValor};">${formatarMoeda(valorNum)}</div>
+                            ${(isCdi && valorNum > 0) ? `<div class="mcs-sub">+${formatarMoeda(calcCdi.rendimento)} CDI</div>` : ""}
+                            <div class="mcs-expand-hint">${editandoMobile ? t("tapCloseHint") : t("tapEditHint")}</div>
+                        </div>
+                    </div>
+                    <div class="mcs-quick-actions">
+                        <select class="badge-select ${isEnviado ? 'envio-ok' : 'envio-pendente'}" onchange="editarCampo(${item.id}, 'andrew_enviou', this.value === 'true')">
+                            <option value="false" ${!isEnviado ? 'selected' : ''}>${t("envioNao")}</option>
+                            <option value="true" ${isEnviado ? 'selected' : ''}>${t("envioSim")}</option>
+                        </select>
+                        <select class="badge-select ${item.status === 'Pago' ? 'status-pago' : 'status-pendente'}" onchange="editarCampo(${item.id}, 'status', this.value)">
+                            <option value="Pendente" ${item.status === 'Pendente' ? 'selected' : ''}>${t("stPendente")}</option>
+                            <option value="Pago" ${item.status === 'Pago' ? 'selected' : ''}>${labelStatusPago}</option>
+                        </select>
+                    </div>
+                </div>
                 <td class="col-fixa">
                     <span class="mobile-label">${t("thFixa")}</span>
                     <button class="btn-fixa-toggle ${isFixa ? 'ativa' : ''}" onclick="editarCampo(${item.id}, 'fixa', ${!isFixa})">
@@ -2365,7 +2525,7 @@
                 </td>
                 <td class="col-valor">
                     <span class="mobile-label">${t("thValor")}</span>
-                    <input type="text" inputmode="decimal" class="cell-input money-input ${valorNum === 0 ? 'valor-zerado' : ''}" ${desabilitarCampos} style="color: ${isCdi ? 'var(--gold)' : (tipo === 'Receita' ? 'var(--mint)' : 'var(--text-main)')}; font-weight: 700;" value="${formatarMoeda(valorNum)}" onfocus="aoFocarValor(this, ${valorNum})" onblur="aoSairValor(this, ${item.id})" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
+                    <input type="text" inputmode="decimal" class="cell-input money-input ${valorNum === 0 ? 'valor-zerado' : ''}" ${desabilitarCampos} style="color: ${corValor}; font-weight: 700;" value="${formatarMoeda(valorNum)}" onfocus="aoFocarValor(this, ${valorNum})" onblur="aoSairValor(this, ${item.id})" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
                     ${subCdiHtml}
                 </td>
                 <td class="col-andrew">
@@ -2385,7 +2545,7 @@
                 <td class="col-acoes">
                     ${travada
                         ? `<span class="lock-badge" title="${t("lockTooltip")}">🔒</span>`
-                        : `<button class="btn-delete" title="${t("removeTitle")}" onclick="removerLinha(${item.id})">✕</button>`
+                        : `<button class="btn-delete" title="${t("removeTitle")}" onclick="removerLinha(${item.id})">✕ ${t("removeTitle")}</button>`
                     }
                 </td>
             `;
@@ -2503,8 +2663,9 @@
             ? `${filtroMes}-01`
             : hoje;
 
+        const novoId = Date.now();
         const novoItem = {
-            id: Date.now(),
+            id: novoId,
             fixa: false,
             tipo: tipo,
             data: dataBase,
@@ -2519,6 +2680,7 @@
         };
 
         registros.push(novoItem);
+        linhaExpandidaMobileId = novoId;
         atualizarFiltroMeses();
         atualizarBotaoIA();
         renderizarTabela();
@@ -2534,6 +2696,7 @@
 
         setStatus(t("statusRemoving"), "#fbbf24");
         registros = registros.filter(r => r.id !== id);
+        if (linhaExpandidaMobileId === id) linhaExpandidaMobileId = null;
         atualizarFiltroMeses();
         atualizarBotaoIA();
         renderizarTabela();
