@@ -640,7 +640,7 @@
         }
 
         .badge-select:disabled {
-            opacity: 0.85;
+            opacity: 0.9;
             cursor: not-allowed;
         }
 
@@ -1713,7 +1713,7 @@
             novoEntradaCat: "Envio",
             novoDespesaDesc: "Nova despesa",
             novoDespesaCat: "Geral",
-            lockTooltip: "Histórico trancado. Volte o status para Pendente/Falta apenas se precisar corrigir algo.",
+            lockTooltip: "Histórico definitivamente trancado.",
             semFixasAviso: "Marque pelo menos um lançamento como '📌 Fixa' antes de gerar o próximo mês.",
             confirmarGerar: (qtd, mesNome) => `Gerar ${qtd} conta(s) fixa(s) para ${mesNome} com valor zerado para preencher?`,
             footerNote: "✦ Lally & Drew ✦",
@@ -1819,7 +1819,7 @@
             novoEntradaCat: "Transfer",
             novoDespesaDesc: "New expense",
             novoDespesaCat: "General",
-            lockTooltip: "Locked history. Switch status back to Pending only if you need to fix a mistake.",
+            lockTooltip: "Permanently locked history.",
             semFixasAviso: "Mark at least one item as '📌 Fixed' before generating next month.",
             confirmarGerar: (qtd, mesNome) => `Generate ${qtd} fixed item(s) for ${mesNome} with R$ 0.00 amount ready to fill in?`,
             footerNote: "✦ Lally & Drew ✦",
@@ -2465,7 +2465,7 @@
                             <option value="false" ${!isEnviado ? 'selected' : ''}>${t("envioNao")}</option>
                             <option value="true" ${isEnviado ? 'selected' : ''}>${t("envioSim")}</option>
                         </select>
-                        <select class="badge-select ${item.status === 'Pago' ? 'status-pago' : 'status-pendente'}" onchange="editarCampo(${item.id}, 'status', this.value)">
+                        <select class="badge-select ${item.status === 'Pago' ? 'status-pago' : 'status-pendente'}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'status', this.value)">
                             <option value="Pendente" ${item.status === 'Pendente' ? 'selected' : ''}>${t("stPendente")}</option>
                             <option value="Pago" ${item.status === 'Pago' ? 'selected' : ''}>${labelStatusPago}</option>
                         </select>
@@ -2529,7 +2529,7 @@
                 </td>
                 <td class="col-status">
                     <span class="mobile-label">${t("thStatus")}</span>
-                    <select class="badge-select ${item.status === 'Pago' ? 'status-pago' : 'status-pendente'}" onchange="editarCampo(${item.id}, 'status', this.value)">
+                    <select class="badge-select ${item.status === 'Pago' ? 'status-pago' : 'status-pendente'}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'status', this.value)">
                         <option value="Pendente" ${item.status === 'Pendente' ? 'selected' : ''}>${t("stPendente")}</option>
                         <option value="Pago" ${item.status === 'Pago' ? 'selected' : ''}>${labelStatusPago}</option>
                     </select>
@@ -2616,23 +2616,27 @@
     }
 
     async function editarCampo(id, campo, novoValor) {
-        setStatus(t("statusSaving"), "#fbbf24");
         const index = registros.findIndex(r => r.id === id);
-        if (index !== -1) {
-            registros[index][campo] = novoValor;
-            if (campo === "status" && novoValor === "Pago" && linhaExpandidaMobileId === id) {
-                linhaExpandidaMobileId = null;
-            }
-            if (campo === "vencimento") {
-                registros[index].data = novoValor;
-                atualizarFiltroMeses();
-                atualizarBotaoIA();
-            }
-            if (campo === "tipo") {
-                registros[index].divisao = novoValor === "Receita" ? "Transferencia" : "Boleto";
-            }
+        if (index === -1) return;
+        if (isLinhaTravada(registros[index])) {
             renderizarTabela();
+            return;
         }
+
+        setStatus(t("statusSaving"), "#fbbf24");
+        registros[index][campo] = novoValor;
+        if (campo === "status" && novoValor === "Pago" && linhaExpandidaMobileId === id) {
+            linhaExpandidaMobileId = null;
+        }
+        if (campo === "vencimento") {
+            registros[index].data = novoValor;
+            atualizarFiltroMeses();
+            atualizarBotaoIA();
+        }
+        if (campo === "tipo") {
+            registros[index].divisao = novoValor === "Receita" ? "Transferencia" : "Boleto";
+        }
+        renderizarTabela();
 
         let payload = { [campo]: novoValor };
         if (campo === "vencimento") {
