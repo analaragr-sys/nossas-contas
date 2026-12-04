@@ -2704,6 +2704,9 @@
         const { error } = await db.from("lancamentos").delete().eq("id", id);
         if (!error) setStatus(t("statusSync"), "#34d399");
         else setStatus(t("statusErrRemove"), "#f43f5e");
+        if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js');
+    }
     }
 </script>
 
