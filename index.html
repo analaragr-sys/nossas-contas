@@ -7,7 +7,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lally & Drew">
     <meta name="theme-color" content="#0d0f17">
-    <link rel="manifest" href="manifest.json">
     <link rel="icon" id="faviconPng" type="image/png">
     <link rel="apple-touch-icon" id="appleIconPng">
     <title>Lally & Drew ⚡ — Contas a Pagar</title>
@@ -24,13 +23,13 @@
           grad.addColorStop(0.5, '#fbbf24');
           grad.addColorStop(1, '#d97706');
           ctx.strokeStyle = grad;
-          ctx.lineWidth = size * 0.04;
+          ctx.lineWidth = Math.max(2, size * 0.05);
           ctx.strokeRect(size * 0.04, size * 0.04, size * 0.92, size * 0.92);
           ctx.fillStyle = grad;
           ctx.font = '900 ' + Math.floor(size * 0.36) + 'px -apple-system, Arial Black, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('D&L', size / 2, size * 0.53);
+          ctx.fillText('D&L', size / 2, size * 0.54);
           return c.toDataURL('image/png');
         }
         document.getElementById('faviconPng').href = gerarIconeDL(64);
@@ -138,6 +137,7 @@
             font-size: 13px;
             margin-top: 12px;
             display: none;
+            line-height: 1.4;
         }
 
         .container {
@@ -524,7 +524,7 @@
 
         table {
             width: 100%;
-            min-width: 1220px;
+            min-width: 1180px;
             table-layout: fixed;
             border-collapse: collapse;
             text-align: center;
@@ -554,7 +554,7 @@
             overflow-wrap: break-word;
         }
 
-        .mobile-label, .mobile-card-summary, .btn-delete-text {
+        .mobile-label, .mobile-card-summary {
             display: none;
         }
 
@@ -723,21 +723,6 @@
         .prazo-vermelho { background-color: var(--crimson-bg); color: var(--crimson); border: 1px solid rgba(244, 63, 94, 0.35); }
         .prazo-neutro { background-color: rgba(148, 163, 184, 0.12); color: var(--text-muted); }
 
-        .btn-delete {
-            background: transparent;
-            color: var(--text-muted);
-            padding: 6px 8px;
-            font-size: 13px;
-            border-radius: 8px;
-            opacity: 0.65;
-        }
-
-        .btn-delete:hover {
-            opacity: 1;
-            color: var(--crimson);
-            background-color: var(--crimson-bg);
-        }
-
         .lock-badge {
             display: inline-flex;
             align-items: center;
@@ -748,6 +733,17 @@
             color: var(--mint);
             font-size: 13px;
             cursor: help;
+        }
+
+        .open-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 8px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 12px;
+            opacity: 0.45;
         }
 
         .footer-note {
@@ -1083,12 +1079,7 @@
             td.col-andrew { grid-column: 1 / 2; }
             td.col-status { grid-column: 2 / 3; }
             td.col-prazo { display: none !important; }
-            td.col-acoes {
-                grid-column: 1 / 3;
-                flex-direction: row;
-                justify-content: flex-end;
-                padding-top: 4px;
-            }
+            td.col-acoes { display: none !important; }
 
             .cell-input,
             .cell-textarea {
@@ -1114,19 +1105,6 @@
                 font-size: 12.5px;
                 border-radius: 10px;
                 padding: 6px 8px;
-            }
-
-            .btn-delete {
-                opacity: 1;
-                background-color: rgba(244, 63, 94, 0.12);
-                color: #fda4af;
-                padding: 7px 14px;
-                font-size: 12.5px;
-                border-radius: 10px;
-            }
-
-            .btn-delete-text {
-                display: inline;
             }
 
             .ai-modal-card {
@@ -1300,9 +1278,9 @@
     <div class="lock-box">
         <h2>🔒 Lally & Drew</h2>
         <p id="lockSubtitle">Cofre privado. Entre com seu e-mail e senha autorizados.</p>
-        <input type="email" id="emailInput" class="lock-input" placeholder="E-mail" autocomplete="email">
+        <input type="email" id="emailInput" class="lock-input" placeholder="E-mail" autocomplete="email" autocapitalize="none" spellcheck="false">
         <input type="password" id="passwordInput" class="lock-input" placeholder="••••••••" autocomplete="current-password" onkeypress="if(event.key==='Enter') fazerLogin()">
-        <button class="btn-primary" id="lockBtn" style="width: 100%; justify-content: center; min-height: 46px; font-size: 15px;" onclick="fazerLogin()">Entrar no Cofre ✦</button>
+        <button type="button" class="btn-primary" id="lockBtn" style="width: 100%; justify-content: center; min-height: 46px; font-size: 15px;" onclick="fazerLogin()">Entrar no Cofre ✦</button>
         <div class="lock-error" id="lockError">E-mail ou senha inválidos.</div>
     </div>
 </div>
@@ -1315,19 +1293,19 @@
                 <p><span class="status-dot" id="statusDot"></span> <span id="statusTexto">Nosso controle financeiro • Cofre trancado</span></p>
             </div>
             <div class="header-top-right">
-                <button class="btn-lang" id="btnLang" onclick="alternarIdioma()">🇺🇸 EN</button>
-                <button class="btn-logout" id="btnLogout" onclick="fazerLogout()">🔒 Sair</button>
+                <button type="button" class="btn-lang" id="btnLang" onclick="alternarIdioma()">🇺🇸 EN</button>
+                <button type="button" class="btn-logout" id="btnLogout" onclick="fazerLogout()">🔒 Sair</button>
             </div>
         </div>
         <div class="header-bottom">
             <div class="actions-left">
-                <button class="btn-ai-locked" id="btnResumoIA" onclick="abrirResumoIA()">🔒 Resumo IA</button>
-                <button class="btn-secondary" id="btnRefresh" onclick="carregarDados()">🔄 Atualizar</button>
-                <button class="btn-fixas" id="btnGerarFixas" onclick="gerarProximoMes()">🔁 Gerar Próximo Mês</button>
+                <button type="button" class="btn-ai-locked" id="btnResumoIA" onclick="abrirResumoIA()">🔒 Resumo IA</button>
+                <button type="button" class="btn-secondary" id="btnRefresh" onclick="carregarDados()">🔄 Atualizar</button>
+                <button type="button" class="btn-fixas" id="btnGerarFixas" onclick="gerarProximoMes()">🔁 Gerar Próximo Mês</button>
             </div>
             <div class="actions-right">
-                <button class="btn-entrada" id="btnAddEntrada" onclick="adicionarLinha('Receita')">+ Nova Entrada</button>
-                <button class="btn-primary" id="btnAddDespesa" onclick="adicionarLinha('Despesa')">+ Nova Despesa</button>
+                <button type="button" class="btn-entrada" id="btnAddEntrada" onclick="adicionarLinha('Receita')">+ Nova Entrada</button>
+                <button type="button" class="btn-primary" id="btnAddDespesa" onclick="adicionarLinha('Despesa')">+ Nova Despesa</button>
             </div>
         </div>
     </header>
@@ -1371,14 +1349,1350 @@
 
         <div class="kpi-drawer card-saldo" id="cardSaldo" onclick="toggleGaveta(this)">
             <div class="drawer-header">
-                <span id
-                    const { error } = await db.from("lancamentos").delete().eq("id", id);
-        if (!error) setStatus(t("statusSync"), "#34d399");
-        else setStatus(t("statusErrRemove"), "#f43f5e");
-    }
+                <span id="lblSaldo">💰 Saldo</span>
+                <span class="drawer-arrow">▾</span>
+            </div>
+            <h2 id="valorSaldo" style="color: var(--mint);">R$ 0,00</h2>
+            <div class="drawer-content" id="subSaldo">Entradas recebidas − saídas</div>
+        </div>
+
+        <div class="kpi-drawer card-cofrinho" onclick="toggleGaveta(this)">
+            <div class="drawer-header">
+                <span id="lblCofrinho">🐷 Cofrinho 115%</span>
+                <span class="drawer-arrow">▾</span>
+            </div>
+            <h2 id="totalCofrinho" style="color: var(--gold);">R$ 0,00</h2>
+            <div class="drawer-content">
+                <div id="subCofrinho">Guardado no mês: R$ 0,00 • CDI: +R$ 0,00</div>
+                <div class="cofrinho-prev-row" onclick="event.stopPropagation()">
+                    <span id="lblSaldoAnteriorCofrinho">+ Saldo anterior (R$)</span>
+                    <input type="text" inputmode="decimal" id="inputSaldoAnteriorCofrinho" class="cofrinho-prev-input" value="0,00" onfocus="this.select()" onblur="salvarSaldoAnteriorCofrinho(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-top-mobile">
+            <input type="text" id="campoBusca" class="search-box" placeholder="🔍 Buscar lançamento, categoria..." onkeyup="renderizarTabela()">
+            <button type="button" class="btn-toggle-filtros" id="btnToggleFiltros" onclick="toggleFiltrosMobile()">⚙️ Filtros ▾</button>
+        </div>
+        <div class="filter-group" id="filterGroup">
+            <select id="filtroMes" class="filter-select" onchange="aoMudarMes()"></select>
+            <select id="filtroModo" class="filter-select" onchange="renderizarTabela()">
+                <option value="TODOS" id="optModoTodos">Forma: Todas</option>
+                <option value="Boleto" id="optModoBoleto">📄 Boleto</option>
+                <option value="Pix" id="optModoPix">💠 Pix</option>
+                <option value="DebitoAuto" id="optModoDebito">🔄 Débito Auto</option>
+                <option value="Transferencia" id="optModoTransf">🏦 Transferência</option>
+                <option value="Cofrinho115" id="optModoCdi">🐷 Cofrinho 115%</option>
+            </select>
+            <select id="filtroEnvio" class="filter-select" onchange="renderizarTabela()">
+                <option value="TODOS" id="optEnvioTodos">Envio Andrew: Todos</option>
+                <option value="ENVIADO" id="optEnvioOk">Já Enviou</option>
+                <option value="PENDENTE" id="optEnvioPendente">⏳ Falta Enviar</option>
+            </select>
+            <select id="filtroStatus" class="filter-select" onchange="renderizarTabela()">
+                <option value="TODOS" id="optStatusTodos">Pagamento: Todos</option>
+                <option value="Pago" id="optStatusPago">✓ Lally Pagou</option>
+                <option value="Pendente" id="optStatusPendente">⏳ Falta Pagar</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <colgroup>
+                <col style="width: 82px;">
+                <col style="width: 114px;">
+                <col style="width: 124px;">
+                <col style="width: 102px;">
+                <col style="width: 164px;">
+                <col style="width: 118px;">
+                <col style="width: 154px;">
+                <col style="width: 132px;">
+                <col style="width: 136px;">
+                <col style="width: 128px;">
+                <col style="width: 42px;">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th id="thFixa">Fixa?</th>
+                    <th id="thTipo">Tipo</th>
+                    <th id="thVenc">Vencimento</th>
+                    <th id="thPrazo">Prazo</th>
+                    <th id="thDesc">Descrição</th>
+                    <th id="thCat">Categoria</th>
+                    <th id="thModo">Forma</th>
+                    <th id="thValor">Valor (R$)</th>
+                    <th id="thAndrewEnviou">Andrew Enviou?</th>
+                    <th id="thStatus">Lally Pagou?</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+        </table>
+    </div>
+
+    <div class="footer-note" id="footerNote">
+        ✦ Lally & Drew ✦
+    </div>
+</div>
+
+<div class="ai-modal-overlay" id="aiModalOverlay" onclick="if(event.target===this) fecharResumoIA()">
+    <div class="ai-modal-card">
+        <div class="ai-modal-header">
+            <div>
+                <h2 id="aiModalTitle">✨ Fechamento Inteligente</h2>
+                <small id="aiModalSubtitle">Análise mensal automática • Lally & Drew</small>
+            </div>
+        </div>
+        <div class="ai-report-body" id="aiReportBody"></div>
+        <div class="ai-modal-actions">
+            <button type="button" class="btn-primary" id="btnPrintReport" onclick="window.print()">🖨️ Salvar Relatório em PDF</button>
+            <button type="button" class="btn-secondary" id="btnCloseReport" onclick="fecharResumoIA()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = "https://nutfirrplqmvygjhyrvs.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_E5ABsdmHkHSZLOGdd-Hxeg__BoDRaqo";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let registros = [];
+    let realtimeIniciado = false;
+    let linhaExpandidaMobileId = null;
 
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js');
+        navigator.serviceWorker.getRegistrations().then(regs => {
+            regs.forEach(reg => reg.unregister());
+        });
+    }
+
+    const idiomaSalvo = localStorage.getItem("lally_drew_lang");
+    const navegadorIngles = (navigator.language || "").toLowerCase().startsWith("en");
+    let lang = idiomaSalvo || (navegadorIngles ? "en" : "pt");
+
+    const TAXA_CDI_ANUAL = 14.65;
+    const CONFIG_COFRINHO_ID = 1;
+    let saldoAnteriorCofrinho = parseFloat(localStorage.getItem("lally_cofrinho_anterior")) || 0;
+    document.getElementById("inputSaldoAnteriorCofrinho").value = saldoAnteriorCofrinho.toFixed(2).replace(".", ",");
+
+    function toggleFiltrosMobile() {
+        const fg = document.getElementById("filterGroup");
+        const btn = document.getElementById("btnToggleFiltros");
+        fg.classList.toggle("aberto");
+        btn.classList.toggle("ativo");
+    }
+
+    function toggleEdicaoMobile(id) {
+        linhaExpandidaMobileId = (linhaExpandidaMobileId === id) ? null : id;
+        renderizarTabela();
+    }
+
+    function formatarDataCurta(yyyyMmDd) {
+        if (!yyyyMmDd || yyyyMmDd.length < 10) return "";
+        const [ano, mes, dia] = yyyyMmDd.split("-");
+        return lang === "en" ? `${mes}/${dia}/${ano}` : `${dia}/${mes}/${ano}`;
+    }
+
+    function isRegistroConfig(item) {
+        return Number(item.id) === CONFIG_COFRINHO_ID || item.tipo === "ConfigCofrinho";
+    }
+
+    function sincronizarConfigDaNuvem() {
+        const cfg = registros.find(isRegistroConfig);
+        if (cfg) {
+            saldoAnteriorCofrinho = parseFloat(cfg.valor) || 0;
+            localStorage.setItem("lally_cofrinho_anterior", String(saldoAnteriorCofrinho));
+            const input = document.getElementById("inputSaldoAnteriorCofrinho");
+            if (input && document.activeElement !== input) {
+                input.value = saldoAnteriorCofrinho.toFixed(2).replace(".", ",");
+            }
+        }
+    }
+
+    async function salvarSaldoAnteriorCofrinho(input) {
+        const num = parseValorContabil(input.value);
+        saldoAnteriorCofrinho = num;
+        localStorage.setItem("lally_cofrinho_anterior", String(num));
+        input.value = num.toFixed(2).replace(".", ",");
+        renderizarTabela();
+
+        setStatus(t("statusSaving"), "#fbbf24");
+        const cfgPayload = {
+            id: CONFIG_COFRINHO_ID,
+            fixa: false,
+            tipo: "ConfigCofrinho",
+            data: "2000-01-01",
+            vencimento: "",
+            descricao: "Saldo Anterior Cofrinho",
+            categoria: "Config",
+            pagou: "Lally",
+            divisao: "Cofrinho115",
+            valor: num,
+            andrew_enviou: false,
+            status: "Pago"
+        };
+
+        const idx = registros.findIndex(isRegistroConfig);
+        if (idx !== -1) {
+            registros[idx].valor = num;
+        } else {
+            registros.push(cfgPayload);
+        }
+
+        const { error } = await db
+            .from("lancamentos")
+            .upsert([cfgPayload], { onConflict: "id" });
+
+        if (!error) setStatus(t("statusSync"), "#34d399");
+        else setStatus(t("statusErrSave"), "#f43f5e");
+    }
+
+    function toggleGaveta(el) {
+        el.classList.toggle("aberta");
+    }
+
+    function parseValorContabil(texto) {
+        if (typeof texto === "number") return isNaN(texto) ? 0 : texto;
+        let limpo = String(texto || "").replace(/[^\d.,-]/g, "").trim();
+        if (!limpo) return 0;
+
+        const temVirgula = limpo.includes(",");
+        const temPonto = limpo.includes(".");
+
+        if (temVirgula && temPonto) {
+            if (limpo.lastIndexOf(",") > limpo.lastIndexOf(".")) {
+                limpo = limpo.replace(/\./g, "").replace(",", ".");
+            } else {
+                limpo = limpo.replace(/,/g, "");
+            }
+        } else if (temVirgula) {
+            limpo = limpo.replace(",", ".");
+        } else if (temPonto) {
+            const partes = limpo.split(".");
+            if (partes.length > 2 || (partes.length === 2 && partes[1].length === 3)) {
+                limpo = limpo.replace(/\./g, "");
+            }
+        }
+
+        const num = parseFloat(limpo);
+        return isNaN(num) ? 0 : Math.round(num * 100) / 100;
+    }
+
+    function aoFocarValor(input, valorAtual) {
+        const num = parseFloat(valorAtual) || 0;
+        input.value = num === 0 ? "" : num.toFixed(2).replace(".", ",");
+        input.select();
+    }
+
+    function aoSairValor(input, id) {
+        const num = parseValorContabil(input.value);
+        input.value = formatarMoeda(num);
+        editarCampo(id, "valor", num);
+    }
+
+    function contarDiasUteis(dataInicioStr) {
+        if (!dataInicioStr || dataInicioStr.length < 10) return 0;
+        const [ano, mes, dia] = dataInicioStr.split("-").map(Number);
+        const inicio = new Date(ano, mes - 1, dia);
+        const agora = new Date();
+        const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+        if (inicio >= hoje) return 0;
+
+        let diasUteis = 0;
+        const cursor = new Date(inicio);
+        cursor.setDate(cursor.getDate() + 1);
+        while (cursor <= hoje) {
+            const dow = cursor.getDay();
+            if (dow !== 0 && dow !== 6) diasUteis++;
+            cursor.setDate(cursor.getDate() + 1);
+        }
+        return diasUteis;
+    }
+
+    function calcularRendimentoCofrinho(valorAplicado, dataDepositoStr) {
+        const principal = parseFloat(valorAplicado) || 0;
+        if (principal <= 0) return { diasUteis: 0, rendimento: 0, total: 0 };
+
+        const diasUteis = contarDiasUteis(dataDepositoStr);
+        if (diasUteis <= 0) return { diasUteis: 0, rendimento: 0, total: principal };
+
+        const cdiDiario = Math.pow(1 + TAXA_CDI_ANUAL / 100, 1 / 252) - 1;
+        const fator115 = 1 + cdiDiario * 1.15;
+        const total = principal * Math.pow(fator115, diasUteis);
+        const rendimento = total - principal;
+        return { diasUteis, rendimento, total };
+    }
+
+    const I18N = {
+        pt: {
+            pageTitle: "Lally & Drew ⚡ — Contas a Pagar",
+            tagCasal: "✦ Contas a Pagar ✦",
+            lockSubtitle: "Cofre privado. Entre com seu e-mail e senha autorizados.",
+            emailPlaceholder: "Seu e-mail",
+            lockBtn: "Entrar no Cofre ✦",
+            lockLoading: "Verificando...",
+            lockError: "E-mail ou senha inválidos.",
+            btnLang: "🇺🇸 EN",
+            btnAiUnlocked: "✨ Resumo IA",
+            btnAiLocked: "🔒 Resumo IA",
+            aiLockedTitle: (dias) => `Disponível no final do mês (faltam ${dias} dia(s))`,
+            aiLockedAlert: (dias) => `🔒 O Resumo IA fica trancado durante o mês para fechar todos os lançamentos com precisão.\n\nEle será liberado automaticamente nos últimos 5 dias do mês (faltam ${dias} dia(s)).`,
+            btnPrintReport: "🖨️ Salvar Relatório em PDF",
+            btnCloseReport: "Fechar",
+            btnRefresh: "🔄 Atualizar",
+            btnGerarFixas: "🔁 Próx. Mês",
+            btnAddEntrada: "+ Entrada",
+            btnAddDespesa: "+ Despesa",
+            btnLogout: "🔒 Sair",
+            btnFiltros: "⚙️ Filtros ▾",
+            tapEditHint: "Toque para editar ▾",
+            tapCloseHint: "Fechar edição ▴",
+            statusSync: "Nosso controle financeiro • Cofre trancado",
+            statusSyncing: "Sincronizando...",
+            statusSaving: "Salvando...",
+            statusAdding: "Adicionando...",
+            statusGenerating: "Gerando fixas do próximo mês...",
+            statusErrConn: "Erro ao conectar com a nuvem",
+            statusErrSave: "Erro ao salvar",
+            statusErrCreate: "Erro ao criar linha",
+            lblTotalContas: "Total das Contas",
+            subTotalContas: (qtd) => `${qtd} despesa(s) registrada(s) no período.`,
+            lblAndrewEnviou: "🇺🇸 Andrew Já Enviou",
+            subAndrewEnviou: "Valores já transferidos pelo Andrew.",
+            lblFaltaAndrew: "⏳ Falta Andrew Enviar",
+            subFaltaAndrew: "100% custeado pelo Andrew • Pendente de envio.",
+            subTudoEnviado: "Andrew já enviou tudo do mês! ✦",
+            lblFaltaPagar: "🇧🇷 Falta Lally Pagar",
+            subFaltaPagar: "Contas ainda em aberto para quitar.",
+            subTudoPago: "Todas as contas quitadas! ✦",
+            lblSaldo: "💰 Saldo",
+            subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai} (pagas + cofrinho).`,
+            subSaldoNeg: (ent, sai) => `Saiu ${sai} vs. ${ent} que entrou.`,
+            lblCofrinho: "🐷 Cofrinho 115%",
+            subCofrinho: (base, rend) => `Guardado no mês: ${base} • CDI: +${rend}`,
+            lblSaldoAnteriorCofrinho: "+ Saldo anterior (R$)",
+            subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
+            searchPlaceholder: "🔍 Buscar...",
+            optMesTodos: "Mês: Todos",
+            optModoTodos: "Forma: Todas",
+            optModoBoleto: "📄 Boleto",
+            optModoPix: "💠 Pix",
+            optModoDebito: "🔄 Débito Auto",
+            optModoTransf: "🏦 Transferência",
+            optModoCdi: "🐷 Cofrinho 115%",
+            optEnvioTodos: "Andrew: Todos",
+            optEnvioOk: "Já Enviou",
+            optEnvioPendente: "⏳ Falta Enviar",
+            optStatusTodos: "Lally: Todos",
+            optStatusPago: "✓ Lally Pagou",
+            optStatusPendente: "⏳ Falta Pagar",
+            thFixa: "Fixa?",
+            thTipo: "Tipo",
+            thVenc: "Vencimento",
+            thPrazo: "Prazo",
+            thDesc: "Descrição",
+            thCat: "Categoria",
+            thModo: "Forma",
+            thValor: "Valor (R$)",
+            thAndrewEnviou: "Andrew Enviou?",
+            thStatus: "Lally Pagou?",
+            fixaSim: "📌 Fixa",
+            fixaNao: "Avulsa",
+            rowDespesa: "Despesa",
+            rowEntrada: "💰 Entrada",
+            modoBoleto: "📄 Boleto",
+            modoPix: "💠 Pix",
+            modoDebito: "🔄 Débito Auto",
+            modoTransf: "🏦 Transferência",
+            modoCdi: "🐷 Cofrinho 115%",
+            envioSim: "Andrew: Enviado",
+            envioNao: "Andrew: Falta",
+            stRecebido: "✓ Recebido",
+            stGuardado: "🐷 Rendendo",
+            stPago: "Lally: ✓ Paga",
+            stPendente: "Lally: ⏳ Falta",
+            farolRecebida: "💰 Recebida",
+            farolAReceber: "⏳ A receber",
+            farolCdi: "🐷 115% CDI",
+            farolPaga: "✓ Paga",
+            farolSemData: "Sem data",
+            farolNoPrazo: "No prazo",
+            farolVenceHoje: "Vence hoje",
+            farolAtrasada: "Atrasada",
+            novoEntradaDesc: "Repasse Andrew",
+            novoEntradaCat: "Envio",
+            novoDespesaDesc: "Nova despesa",
+            novoDespesaCat: "Geral",
+            lockTooltip: "Histórico trancado. Volte o status para Pendente/Falta apenas se precisar corrigir algo.",
+            semFixasAviso: "Marque pelo menos um lançamento como '📌 Fixa' antes de gerar o próximo mês.",
+            confirmarGerar: (qtd, mesNome) => `Gerar ${qtd} conta(s) fixa(s) para ${mesNome} com valor zerado para preencher?`,
+            footerNote: "✦ Lally & Drew ✦",
+            meses: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+        },
+        en: {
+            pageTitle: "Lally & Drew ⚡ — Bills to Pay",
+            tagCasal: "✦ Bills to Pay ✦",
+            lockSubtitle: "Private vault. Sign in with your authorized email and password.",
+            emailPlaceholder: "Your email",
+            lockBtn: "Unlock Vault ✦",
+            lockLoading: "Verifying...",
+            lockError: "Invalid email or password.",
+            btnLang: "🇧🇷 PT",
+            btnAiUnlocked: "✨ AI Summary",
+            btnAiLocked: "🔒 AI Summary",
+            aiLockedTitle: (dias) => `Unlocks at month-end (${dias} day(s) left)`,
+            aiLockedAlert: (dias) => `🔒 The AI Monthly Summary stays locked during the month so all bills can be recorded first.\n\nIt unlocks automatically in the last 5 days of the month (${dias} day(s) remaining).`,
+            btnPrintReport: "🖨️ Save Report as PDF",
+            btnCloseReport: "Close",
+            btnRefresh: "🔄 Refresh",
+            btnGerarFixas: "🔁 Next Month",
+            btnAddEntrada: "+ Income",
+            btnAddDespesa: "+ Expense",
+            btnLogout: "🔒 Lock",
+            btnFiltros: "⚙️ Filters ▾",
+            tapEditHint: "Tap to edit ▾",
+            tapCloseHint: "Close edit ▴",
+            statusSync: "Our shared finances • Vault locked",
+            statusSyncing: "Syncing...",
+            statusSaving: "Saving...",
+            statusAdding: "Adding...",
+            statusGenerating: "Generating next month's fixed bills...",
+            statusErrConn: "Cloud connection error",
+            statusErrSave: "Error saving",
+            statusErrCreate: "Error creating row",
+            lblTotalContas: "Total Bills",
+            subTotalContas: (qtd) => `${qtd} bill(s) recorded in period.`,
+            lblAndrewEnviou: "🇺🇸 Andrew Sent",
+            subAndrewEnviou: "Amounts already sent by Andrew.",
+            lblFaltaAndrew: "⏳ Andrew Remaining",
+            subFaltaAndrew: "100% funded by Andrew • Pending transfer.",
+            subTudoEnviado: "Andrew sent everything for this month! ✦",
+            lblFaltaPagar: "🇧🇷 Lally Remaining to Pay",
+            subFaltaPagar: "Bills still unpaid.",
+            subTudoPago: "All bills paid! ✦",
+            lblSaldo: "💰 Balance",
+            subSaldoPos: (ent, sai) => `In ${ent} − out ${sai} (paid + stash).`,
+            subSaldoNeg: (ent, sai) => `Out ${sai} vs. ${ent} in.`,
+            lblCofrinho: "🐷 115% Stash",
+            subCofrinho: (base, rend) => `Saved this month: ${base} • CDI: +${rend}`,
+            lblSaldoAnteriorCofrinho: "+ Prior balance (R$)",
+            subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
+            searchPlaceholder: "🔍 Search...",
+            optMesTodos: "Month: All",
+            optModoTodos: "Method: All",
+            optModoBoleto: "📄 Boleto",
+            optModoPix: "💠 Pix",
+            optModoDebito: "🔄 Auto-Debit",
+            optModoTransf: "🏦 Bank Transfer",
+            optModoCdi: "🐷 115% Stash",
+            optEnvioTodos: "Andrew: All",
+            optEnvioOk: "Sent",
+            optEnvioPendente: "⏳ Pending",
+            optStatusTodos: "Lally: All",
+            optStatusPago: "✓ Paid",
+            optStatusPendente: "⏳ Unpaid",
+            thFixa: "Fixed?",
+            thTipo: "Type",
+            thVenc: "Due Date",
+            thPrazo: "Timeline",
+            thDesc: "Description",
+            thCat: "Category",
+            thModo: "Method",
+            thValor: "Amount (R$)",
+            thAndrewEnviou: "Andrew Sent?",
+            thStatus: "Lally Paid?",
+            fixaSim: "📌 Fixed",
+            fixaNao: "One-time",
+            rowDespesa: "Expense",
+            rowEntrada: "💰 Income",
+            modoBoleto: "📄 Boleto",
+            modoPix: "💠 Pix",
+            modoDebito: "🔄 Auto-Debit",
+            modoTransf: "🏦 Transfer",
+            modoCdi: "🐷 115% Stash",
+            envioSim: "Andrew: Sent",
+            envioNao: "Andrew: Pending",
+            stRecebido: "✓ Received",
+            stGuardado: "🐷 Yielding",
+            stPago: "Lally: ✓ Paid",
+            stPendente: "Lally: ⏳ Unpaid",
+            farolRecebida: "💰 Received",
+            farolAReceber: "⏳ Pending",
+            farolCdi: "🐷 115% CDI",
+            farolPaga: "✓ Paid",
+            farolSemData: "No date",
+            farolNoPrazo: "On track",
+            farolVenceHoje: "Due today",
+            farolAtrasada: "Overdue",
+            novoEntradaDesc: "Andrew transfer",
+            novoEntradaCat: "Transfer",
+            novoDespesaDesc: "New expense",
+            novoDespesaCat: "General",
+            lockTooltip: "Locked history. Switch status back to Pending only if you need to fix a mistake.",
+            semFixasAviso: "Mark at least one item as '📌 Fixed' before generating next month.",
+            confirmarGerar: (qtd, mesNome) => `Generate ${qtd} fixed item(s) for ${mesNome} with R$ 0.00 amount ready to fill in?`,
+            footerNote: "✦ Lally & Drew ✦",
+            meses: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        }
+    };
+
+    function t(key) {
+        return I18N[lang][key];
+    }
+
+    function autoAjustarAltura(el) {
+        if (!el) return;
+        el.style.height = "auto";
+        el.style.height = el.scrollHeight + "px";
+    }
+
+    function ajustarTodasTextareas() {
+        document.querySelectorAll(".cell-textarea").forEach(autoAjustarAltura);
+    }
+
+    function verificarLiberacaoIA() {
+        const agora = new Date();
+        const anoAtual = agora.getFullYear();
+        const mesAtual = agora.getMonth() + 1;
+        const diaAtual = agora.getDate();
+        const mesAtualStr = `${anoAtual}-${String(mesAtual).padStart(2, "0")}`;
+
+        const selectMes = document.getElementById("filtroMes");
+        const mesSelecionado = selectMes ? selectMes.value : mesAtualStr;
+
+        if (mesSelecionado && mesSelecionado !== "TODOS" && mesSelecionado < mesAtualStr) {
+            return { liberado: true, diasRestantes: 0, mesAlvo: mesSelecionado };
+        }
+
+        const ultimoDiaMes = new Date(anoAtual, mesAtual, 0).getDate();
+        const diaLiberacao = ultimoDiaMes - 4;
+        const diasRestantes = Math.max(0, diaLiberacao - diaAtual);
+        const mesAlvo = (mesSelecionado && mesSelecionado !== "TODOS") ? mesSelecionado : mesAtualStr;
+
+        return {
+            liberado: diaAtual >= diaLiberacao,
+            diasRestantes,
+            mesAlvo
+        };
+    }
+
+    function atualizarBotaoIA() {
+        const btn = document.getElementById("btnResumoIA");
+        if (!btn) return;
+        const status = verificarLiberacaoIA();
+        if (status.liberado) {
+            btn.className = "btn-ai-unlocked";
+            btn.innerText = t("btnAiUnlocked");
+            btn.title = "";
+        } else {
+            btn.className = "btn-ai-locked";
+            btn.innerText = t("btnAiLocked");
+            btn.title = t("aiLockedTitle")(status.diasRestantes);
+        }
+    }
+
+    function aplicarIdiomaInterface() {
+        document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+        document.title = t("pageTitle");
+        document.getElementById("tagCasal").innerText = t("tagCasal");
+        document.getElementById("lockSubtitle").innerText = t("lockSubtitle");
+        document.getElementById("emailInput").placeholder = t("emailPlaceholder");
+        document.getElementById("lockBtn").innerText = t("lockBtn");
+        document.getElementById("lockError").innerText = t("lockError");
+        document.getElementById("btnLang").innerText = t("btnLang");
+        document.getElementById("btnPrintReport").innerText = t("btnPrintReport");
+        document.getElementById("btnCloseReport").innerText = t("btnCloseReport");
+        document.getElementById("btnRefresh").innerText = t("btnRefresh");
+        document.getElementById("btnGerarFixas").innerText = t("btnGerarFixas");
+        document.getElementById("btnAddEntrada").innerText = t("btnAddEntrada");
+        document.getElementById("btnAddDespesa").innerText = t("btnAddDespesa");
+        document.getElementById("btnLogout").innerText = t("btnLogout");
+        document.getElementById("btnToggleFiltros").innerText = t("btnFiltros");
+        document.getElementById("statusTexto").innerText = t("statusSync");
+        document.getElementById("lblTotalContas").innerText = t("lblTotalContas");
+        document.getElementById("lblAndrewEnviou").innerText = t("lblAndrewEnviou");
+        document.getElementById("subAndrewEnviou").innerText = t("subAndrewEnviou");
+        document.getElementById("lblFaltaAndrew").innerText = t("lblFaltaAndrew");
+        document.getElementById("lblFaltaPagar").innerText = t("lblFaltaPagar");
+        document.getElementById("lblSaldo").innerText = t("lblSaldo");
+        document.getElementById("lblCofrinho").innerText = t("lblCofrinho");
+        document.getElementById("lblSaldoAnteriorCofrinho").innerText = t("lblSaldoAnteriorCofrinho");
+        document.getElementById("campoBusca").placeholder = t("searchPlaceholder");
+        document.getElementById("optModoTodos").innerText = t("optModoTodos");
+        document.getElementById("optModoBoleto").innerText = t("optModoBoleto");
+        document.getElementById("optModoPix").innerText = t("optModoPix");
+        document.getElementById("optModoDebito").innerText = t("optModoDebito");
+        document.getElementById("optModoTransf").innerText = t("optModoTransf");
+        document.getElementById("optModoCdi").innerText = t("optModoCdi");
+        document.getElementById("optEnvioTodos").innerText = t("optEnvioTodos");
+        document.getElementById("optEnvioOk").innerText = t("optEnvioOk");
+        document.getElementById("optEnvioPendente").innerText = t("optEnvioPendente");
+        document.getElementById("optStatusTodos").innerText = t("optStatusTodos");
+        document.getElementById("optStatusPago").innerText = t("optStatusPago");
+        document.getElementById("optStatusPendente").innerText = t("optStatusPendente");
+        document.getElementById("thFixa").innerText = t("thFixa");
+        document.getElementById("thTipo").innerText = t("thTipo");
+        document.getElementById("thVenc").innerText = t("thVenc");
+        document.getElementById("thPrazo").innerText = t("thPrazo");
+        document.getElementById("thDesc").innerText = t("thDesc");
+        document.getElementById("thCat").innerText = t("thCat");
+        document.getElementById("thModo").innerText = t("thModo");
+        document.getElementById("thValor").innerText = t("thValor");
+        document.getElementById("thAndrewEnviou").innerText = t("thAndrewEnviou");
+        document.getElementById("thStatus").innerText = t("thStatus");
+        document.getElementById("footerNote").innerText = t("footerNote");
+        atualizarFiltroMeses();
+        atualizarBotaoIA();
+    }
+
+    function alternarIdioma() {
+        lang = lang === "pt" ? "en" : "pt";
+        localStorage.setItem("lally_drew_lang", lang);
+        aplicarIdiomaInterface();
+        renderizarTabela();
+    }
+
+    function aoMudarMes() {
+        atualizarBotaoIA();
+        renderizarTabela();
+    }
+
+    function abrirResumoIA() {
+        const status = verificarLiberacaoIA();
+        if (!status.liberado) {
+            alert(t("aiLockedAlert")(status.diasRestantes));
+            return;
+        }
+
+        const mesAlvo = status.mesAlvo;
+        const nomeMes = formatarNomeMes(mesAlvo);
+        const visiveis = registros.filter(r => !isRegistroConfig(r));
+        const despesasMes = visiveis.filter(r => (r.tipo || "Despesa") === "Despesa" && obterMesAnoItem(r) === mesAlvo);
+        const entradasCdiMes = visiveis.filter(r => (r.tipo || "Despesa") === "Receita" && r.divisao === "Cofrinho115" && obterMesAnoItem(r) === mesAlvo);
+
+        const totalMes = despesasMes.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const totalEnviado = despesasMes.filter(r => r.andrew_enviou).reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const faltaEnviar = totalMes - totalEnviado;
+        const totalPago = despesasMes.filter(r => r.status === "Pago").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const faltaPagar = totalMes - totalPago;
+
+        const baseCdi = entradasCdiMes.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const totalCdi = entradasCdiMes.reduce((acc, r) => acc + calcularRendimentoCofrinho(r.valor, r.vencimento || r.data).total, 0) + saldoAnteriorCofrinho;
+
+        const fixas = despesasMes.filter(r => r.fixa);
+        const avulsas = despesasMes.filter(r => !r.fixa);
+        const totalFixas = fixas.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const totalAvulsas = avulsas.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+
+        const totalBoleto = despesasMes.filter(r => normalizarModoPagamento(r.divisao, "Despesa") === "Boleto").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const totalPix = despesasMes.filter(r => normalizarModoPagamento(r.divisao, "Despesa") === "Pix").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+        const totalDebito = despesasMes.filter(r => normalizarModoPagamento(r.divisao, "Despesa") === "DebitoAuto").reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+
+        const todosMeses = Array.from(new Set(visiveis.filter(r => (r.tipo || "Despesa") === "Despesa").map(obterMesAnoItem).filter(Boolean))).sort();
+        const idxAtual = todosMeses.indexOf(mesAlvo);
+        const mesAnterior = idxAtual > 0 ? todosMeses[idxAtual - 1] : null;
+        const despesasAnt = mesAnterior ? visiveis.filter(r => (r.tipo || "Despesa") === "Despesa" && obterMesAnoItem(r) === mesAnterior) : [];
+        const totalAnt = despesasAnt.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
+
+        const top3 = [...despesasMes].sort((a, b) => (parseFloat(b.valor) || 0) - (parseFloat(a.valor) || 0)).slice(0, 3);
+
+        const reajustes = [];
+        if (mesAnterior && despesasAnt.length > 0) {
+            fixas.forEach(item => {
+                const valAtual = parseFloat(item.valor) || 0;
+                const correspondente = despesasAnt.find(a => (a.descricao || "").trim().toLowerCase() === (item.descricao || "").trim().toLowerCase());
+                if (correspondente) {
+                    const valAnt = parseFloat(correspondente.valor) || 0;
+                    const diff = valAtual - valAnt;
+                    if (Math.abs(diff) >= 1 && valAnt > 0) {
+                        const pct = ((diff / valAnt) * 100).toFixed(1);
+                        reajustes.push({ desc: item.descricao, diff, pct });
+                    }
+                }
+            });
+        }
+
+        const isEn = lang === "en";
+        document.getElementById("aiModalTitle").innerText = isEn
+            ? `✨ AI Monthly Closing — ${nomeMes}`
+            : `✨ Fechamento Inteligente — ${nomeMes}`;
+        document.getElementById("aiModalSubtitle").innerText = isEn
+            ? `Lally & Drew • Generated on ${new Date().toLocaleDateString("en-US")}`
+            : `Lally & Drew • Gerado em ${new Date().toLocaleDateString("pt-BR")}`;
+
+        let html = "";
+
+        const resumoMetodosPt = `<strong>${formatarMoeda(totalBoleto)}</strong> via Boleto, <strong>${formatarMoeda(totalPix)}</strong> via Pix${totalDebito > 0 ? ` e <strong>${formatarMoeda(totalDebito)}</strong> em Débito Automático` : ""}`;
+        const resumoMetodosEn = `<strong>${formatarMoeda(totalBoleto)}</strong> via Boleto, <strong>${formatarMoeda(totalPix)}</strong> via Pix${totalDebito > 0 ? `, and <strong>${formatarMoeda(totalDebito)}</strong> via Auto-Debit` : ""}`;
+
+        html += `<div class="ai-section">
+            <h3>${isEn ? "1. Overview & Transfers" : "1. Panorama Geral & Repasses"}</h3>
+            <p>${isEn
+                ? `In <strong>${nomeMes}</strong>, total household expenses reached <strong>${formatarMoeda(totalMes)}</strong> across ${despesasMes.length} items (${resumoMetodosEn}). `
+                : `Em <strong>${nomeMes}</strong>, o total das despesas somou <strong>${formatarMoeda(totalMes)}</strong> distribuídos em ${despesasMes.length} lançamentos (${resumoMetodosPt}). `
+            }${faltaEnviar <= 0.01 && faltaPagar <= 0.01
+                ? (isEn ? "Andrew has already transferred 100% of the funds and Lally has settled every bill." : "O Andrew já enviou 100% dos valores e todas as contas já foram quitadas pela Lally.")
+                : (isEn
+                    ? `Andrew has transferred <strong>${formatarMoeda(totalEnviado)}</strong> so far (${faltaEnviar > 0.01 ? `<strong>${formatarMoeda(faltaEnviar)}</strong> remaining` : "all sent"}), and <strong>${formatarMoeda(faltaPagar)}</strong> remains open to be paid.`
+                    : `Até o momento, o Andrew já transferiu <strong>${formatarMoeda(totalEnviado)}</strong> (${faltaEnviar > 0.01 ? `faltam <strong>${formatarMoeda(faltaEnviar)}</strong>` : "envio 100% concluído"}) e restam <strong>${formatarMoeda(faltaPagar)}</strong> em aberto para pagamento.`)
+            }${baseCdi > 0
+                ? (isEn
+                    ? ` Additionally, <strong>${formatarMoeda(baseCdi)}</strong> was saved in the 115% CDI stash (now at <strong>${formatarMoeda(totalCdi)}</strong> total).`
+                    : ` Além disso, <strong>${formatarMoeda(baseCdi)}</strong> foram guardados no cofrinho a 115% do CDI (saldo atualizado de <strong>${formatarMoeda(totalCdi)}</strong>).`)
+                : ""
+            }</p>
+        </div>`;
+
+        let textoComparativo = "";
+        if (!mesAnterior || totalAnt === 0) {
+            textoComparativo = isEn
+                ? `This is the <strong>baseline month</strong> in your ledger. Starting next month, the AI will automatically compare total spending, detect annual contract adjustments (such as rent/utilities), and flag unusual increases.`
+                : `Este é o <strong>mês base (marco zero)</strong> registrado na planilha. A partir do fechamento do próximo mês, a IA passará a comparar automaticamente a evolução dos gastos, calcular reajustes contratuais (como o aluguel) e apontar variações fora do padrão.`;
+        } else {
+            const diffTotal = totalMes - totalAnt;
+            const pctTotal = ((diffTotal / totalAnt) * 100).toFixed(1);
+            const subiu = diffTotal > 0.01;
+            textoComparativo = isEn
+                ? `Compared to <strong>${formatarNomeMes(mesAnterior)}</strong> (${formatarMoeda(totalAnt)}), total expenses ${subiu ? `increased by <strong>${formatarMoeda(diffTotal)} (+${pctTotal}%)</strong>` : `decreased by <strong>${formatarMoeda(Math.abs(diffTotal))} (${pctTotal}%)</strong>`}.`
+                : `Em comparação com <strong>${formatarNomeMes(mesAnterior)}</strong> (${formatarMoeda(totalAnt)}), o custo mensal ${subiu ? `teve um aumento de <strong>${formatarMoeda(diffTotal)} (+${pctTotal}%)</strong>` : `teve uma redução de <strong>${formatarMoeda(Math.abs(diffTotal))} (${pctTotal}%)</strong>`}.`;
+        }
+
+        let listaReajustesHtml = "";
+        if (reajustes.length > 0) {
+            listaReajustesHtml = `<ul>` + reajustes.map(r => {
+                const sinal = r.diff > 0 ? "+" : "";
+                return isEn
+                    ? `<li><strong>${r.desc}:</strong> adjusted by <strong>${sinal}${formatarMoeda(r.diff)} (${sinal}${r.pct}%)</strong> vs. previous month.</li>`
+                    : `<li><strong>${r.desc}:</strong> variação de <strong>${sinal}${formatarMoeda(r.diff)} (${sinal}${r.pct}%)</strong> em relação ao mês anterior.</li>`;
+            }).join("") + `</ul>`;
+        }
+
+        html += `<div class="ai-section">
+            <h3>${isEn ? "2. Month-over-Month & Adjustments" : "2. Comparativo & Reajustes Contratuais"}</h3>
+            <p>${textoComparativo}</p>
+            ${listaReajustesHtml}
+        </div>`;
+
+        const pctAvulso = totalMes > 0 ? ((totalAvulsas / totalMes) * 100).toFixed(1) : "0.0";
+        const top3Html = top3.length > 0
+            ? `<ul>` + top3.map(item => {
+                const v = parseFloat(item.valor) || 0;
+                const p = totalMes > 0 ? ((v / totalMes) * 100).toFixed(0) : 0;
+                return `<li><strong>${item.descricao}:</strong> ${formatarMoeda(v)} (${p}% ${isEn ? "of total" : "do total"})</li>`;
+            }).join("") + `</ul>`
+            : "";
+
+        html += `<div class="ai-section">
+            <h3>${isEn ? "3. Fixed Routine vs. Extra Spending" : "3. Rotina Fixa vs. Gastos Avulsos"}</h3>
+            <p>${isEn
+                ? `Fixed recurring commitments accounted for <strong>${formatarMoeda(totalFixas)}</strong>, while one-time/extra items totaled <strong>${formatarMoeda(totalAvulsas)}</strong> (${pctAvulso}% of the month). ${avulsas.length === 0 ? "No extra/unplanned expenses were recorded this month." : `Extra items logged: ${avulsas.map(a => a.descricao).join(", ")}.`}`
+                : `Os compromissos fixos somaram <strong>${formatarMoeda(totalFixas)}</strong>, enquanto os lançamentos avulsos (extras fora da rotina) totalizaram <strong>${formatarMoeda(totalAvulsas)}</strong> (${pctAvulso}% do mês). ${avulsas.length === 0 ? "Nenhum gasto avulso fora da rotina foi lançado neste ciclo." : `Itens avulsos registrados: ${avulsas.map(a => a.descricao).join(", ")}.`}`
+            }</p>
+            ${top3Html}
+        </div>`;
+
+        document.getElementById("aiReportBody").innerHTML = html;
+        document.getElementById("aiModalOverlay").style.display = "flex";
+    }
+
+    function fecharResumoIA() {
+        document.getElementById("aiModalOverlay").style.display = "none";
+    }
+
+    aplicarIdiomaInterface();
+
+    async function fazerLogin() {
+        const email = document.getElementById("emailInput").value.trim().toLowerCase();
+        const password = document.getElementById("passwordInput").value;
+        const btn = document.getElementById("lockBtn");
+        const errBox = document.getElementById("lockError");
+
+        errBox.style.display = "none";
+        btn.disabled = true;
+        btn.innerText = t("lockLoading");
+
+        try {
+            const { data, error } = await db.auth.signInWithPassword({ email, password });
+            btn.disabled = false;
+            btn.innerText = t("lockBtn");
+
+            if (error || !data || !data.session) {
+                errBox.innerText = error ? `${t("lockError")} (${error.message})` : t("lockError");
+                errBox.style.display = "block";
+            } else {
+                desbloquearApp();
+            }
+        } catch (e) {
+            btn.disabled = false;
+            btn.innerText = t("lockBtn");
+            errBox.innerText = t("lockError");
+            errBox.style.display = "block";
+        }
+    }
+
+    async function fazerLogout() {
+        await db.auth.signOut();
+        registros = [];
+        document.getElementById("corpoTabela").innerHTML = "";
+        document.getElementById("appContainer").style.display = "none";
+        document.getElementById("lockScreen").style.display = "flex";
+    }
+
+    function desbloquearApp() {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("appContainer").style.display = "block";
+        iniciarApp();
+    }
+
+    db.auth.getSession().then(({ data: { session } }) => {
+        if (session) {
+            desbloquearApp();
+        }
+    });
+
+    async function iniciarApp() {
+        await carregarDados();
+
+        if (!realtimeIniciado) {
+            realtimeIniciado = true;
+            db.channel("lancamentos-realtime")
+                .on("postgres_changes", { event: "*", schema: "public", table: "lancamentos" }, () => {
+                    carregarDados();
+                })
+                .subscribe();
+        }
+    }
+
+    async function carregarDados() {
+        setStatus(t("statusSyncing"), "#fbbf24");
+        const { data, error } = await db
+            .from("lancamentos")
+            .select("*")
+            .order("id", { ascending: true });
+
+        if (!error) {
+            registros = data || [];
+            sincronizarConfigDaNuvem();
+            atualizarFiltroMeses();
+            atualizarBotaoIA();
+            renderizarTabela();
+            setStatus(t("statusSync"), "#34d399");
+        } else {
+            setStatus(t("statusErrConn"), "#f43f5e");
+            console.error(error);
+        }
+    }
+
+    function setStatus(texto, cor) {
+        document.getElementById("statusTexto").innerText = texto;
+        const dot = document.getElementById("statusDot");
+        dot.style.backgroundColor = cor;
+        dot.style.boxShadow = `0 0 8px ${cor}`;
+    }
+
+    function formatarMoeda(valor) {
+        const num = parseFloat(valor) || 0;
+        return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function obterDataHojeLocal() {
+        const agora = new Date();
+        const ano = agora.getFullYear();
+        const mes = String(agora.getMonth() + 1).padStart(2, "0");
+        const dia = String(agora.getDate()).padStart(2, "0");
+        return `${ano}-${mes}-${dia}`;
+    }
+
+    function obterMesAnoItem(item) {
+        const ref = item.vencimento || item.data || "";
+        return ref.length >= 7 ? ref.slice(0, 7) : "";
+    }
+
+    function formatarNomeMes(yyyyMm) {
+        if (!yyyyMm || yyyyMm.length < 7) return yyyyMm;
+        const [ano, mesStr] = yyyyMm.split("-");
+        const idx = parseInt(mesStr, 10) - 1;
+        return `${t("meses")[idx] || mesStr}/${ano}`;
+    }
+
+    function atualizarFiltroMeses() {
+        const select = document.getElementById("filtroMes");
+        const valorAtual = select.value;
+        const mesesSet = new Set();
+
+        registros.filter(r => !isRegistroConfig(r)).forEach(r => {
+            const m = obterMesAnoItem(r);
+            if (m) mesesSet.add(m);
+        });
+
+        const mesesOrdenados = Array.from(mesesSet).sort();
+        select.innerHTML = `<option value="TODOS">${t("optMesTodos")}</option>`;
+        mesesOrdenados.forEach(m => {
+            const opt = document.createElement("option");
+            opt.value = m;
+            opt.innerText = `📅 ${formatarNomeMes(m)}`;
+            select.appendChild(opt);
+        });
+
+        if (valorAtual && (valorAtual === "TODOS" || mesesSet.has(valorAtual))) {
+            select.value = valorAtual;
+        } else if (mesesOrdenados.length > 0) {
+            const mesHoje = obterDataHojeLocal().slice(0, 7);
+            select.value = mesesSet.has(mesHoje) ? mesHoje : mesesOrdenados[mesesOrdenados.length - 1];
+        }
+    }
+
+    function normalizarModoPagamento(valor, tipo = "Despesa") {
+        if (tipo === "Receita") {
+            if (valor === "Cofrinho115") return "Cofrinho115";
+            return valor === "Pix" ? "Pix" : "Transferencia";
+        }
+        if (valor === "Pix") return "Pix";
+        if (valor === "DebitoAuto") return "DebitoAuto";
+        return "Boleto";
+    }
+
+    function obterClasseModo(modoAtual) {
+        if (modoAtual === "Cofrinho115") return "modo-cdi";
+        if (modoAtual === "Pix") return "modo-pix";
+        if (modoAtual === "DebitoAuto") return "modo-debito";
+        if (modoAtual === "Transferencia") return "modo-transf";
+        return "modo-boleto";
+    }
+
+    function isLinhaTravada(item) {
+        return item.status === "Pago";
+    }
+
+    function calcularFarol(item) {
+        const tipo = item.tipo || "Despesa";
+        if (tipo === "Receita") {
+            if (item.divisao === "Cofrinho115") {
+                return { texto: t("farolCdi"), classe: "prazo-amarelo" };
+            }
+            return {
+                texto: item.status === "Pago" ? t("farolRecebida") : t("farolAReceber"),
+                classe: item.status === "Pago" ? "prazo-verde" : "prazo-neutro"
+            };
+        }
+        if (item.status === "Pago") {
+            return { texto: t("farolPaga"), classe: "prazo-neutro" };
+        }
+        if (!item.vencimento) {
+            return { texto: t("farolSemData"), classe: "prazo-neutro" };
+        }
+
+        const hoje = obterDataHojeLocal();
+        if (item.vencimento > hoje) {
+            return { texto: t("farolNoPrazo"), classe: "prazo-verde" };
+        } else if (item.vencimento === hoje) {
+            return { texto: t("farolVenceHoje"), classe: "prazo-amarelo" };
+        } else {
+            return { texto: t("farolAtrasada"), classe: "prazo-vermelho" };
+        }
+    }
+
+    function atualizarResumo(listaVisivel) {
+        let totalContas = 0;
+        let qtdDespesas = 0;
+        let entradasDisponiveis = 0;
+        let guardadoCofrinhoMes = 0;
+        let totalCofrinhoComCdi = 0;
+        let despesasPagas = 0;
+        let andrewJaEnviou = 0;
+        let faltaAndrewEnviar = 0;
+        let faltaLallyPagar = 0;
+
+        listaVisivel.forEach(item => {
+            const val = parseFloat(item.valor) || 0;
+            const tipo = item.tipo || "Despesa";
+
+            if (tipo === "Receita") {
+                if (item.divisao === "Cofrinho115") {
+                    if (item.status === "Pago") {
+                        guardadoCofrinhoMes += val;
+                        totalCofrinhoComCdi += calcularRendimentoCofrinho(val, item.vencimento || item.data).total;
+                    }
+                } else if (item.status === "Pago") {
+                    entradasDisponiveis += val;
+                }
+            } else {
+                totalContas += val;
+                qtdDespesas += 1;
+
+                if (item.andrew_enviou) {
+                    andrewJaEnviou += val;
+                } else {
+                    faltaAndrewEnviar += val;
+                }
+
+                if (item.status === "Pago") {
+                    despesasPagas += val;
+                } else {
+                    faltaLallyPagar += val;
+                }
+            }
+        });
+
+        const totalSaidasCaixa = despesasPagas + guardadoCofrinhoMes;
+        const saldoEmConta = entradasDisponiveis - totalSaidasCaixa;
+        const rendimentoCofrinho = totalCofrinhoComCdi - guardadoCofrinhoMes;
+        const totalGeralCofrinho = totalCofrinhoComCdi + saldoAnteriorCofrinho;
+
+        document.getElementById("totalContas").innerText = formatarMoeda(totalContas);
+        document.getElementById("subTotalContas").innerText = t("subTotalContas")(qtdDespesas);
+
+        document.getElementById("totalAndrewEnviou").innerText = formatarMoeda(andrewJaEnviou);
+
+        const elFaltaAndrew = document.getElementById("faltaAndrewEnviar");
+        elFaltaAndrew.innerText = formatarMoeda(faltaAndrewEnviar);
+        elFaltaAndrew.style.color = faltaAndrewEnviar > 0.01 ? "var(--gold)" : "var(--mint)";
+        document.getElementById("subFaltaAndrew").innerText = faltaAndrewEnviar > 0.01 ? t("subFaltaAndrew") : t("subTudoEnviado");
+
+        const elFaltaPagar = document.getElementById("faltaLallyPagar");
+        elFaltaPagar.innerText = formatarMoeda(faltaLallyPagar);
+        elFaltaPagar.style.color = faltaLallyPagar > 0.01 ? "var(--crimson)" : "var(--mint)";
+        document.getElementById("subFaltaPagar").innerText = faltaLallyPagar > 0.01 ? t("subFaltaPagar") : t("subTudoPago");
+
+        const elSaldo = document.getElementById("valorSaldo");
+        const cardSaldo = document.getElementById("cardSaldo");
+        elSaldo.innerText = formatarMoeda(saldoEmConta);
+
+        if (saldoEmConta < -0.01) {
+            elSaldo.style.color = "var(--crimson)";
+            cardSaldo.style.borderColor = "rgba(244, 63, 94, 0.45)";
+            document.getElementById("subSaldo").innerText = t("subSaldoNeg")(formatarMoeda(entradasDisponiveis), formatarMoeda(totalSaidasCaixa));
+        } else {
+            elSaldo.style.color = "var(--mint)";
+            cardSaldo.style.borderColor = "rgba(52, 211, 153, 0.45)";
+            document.getElementById("subSaldo").innerText = t("subSaldoPos")(formatarMoeda(entradasDisponiveis), formatarMoeda(totalSaidasCaixa));
+        }
+
+        document.getElementById("totalCofrinho").innerText = formatarMoeda(totalGeralCofrinho);
+        document.getElementById("subCofrinho").innerText = t("subCofrinho")(formatarMoeda(guardadoCofrinhoMes), formatarMoeda(rendimentoCofrinho));
+    }
+
+    function escaparHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function renderizarTabela() {
+        const tbody = document.getElementById("corpoTabela");
+        const busca = document.getElementById("campoBusca").value.toLowerCase();
+        const filtroMes = document.getElementById("filtroMes").value;
+        const filtroModo = document.getElementById("filtroModo").value;
+        const filtroEnvio = document.getElementById("filtroEnvio").value;
+        const filtroStatus = document.getElementById("filtroStatus").value;
+
+        tbody.innerHTML = "";
+
+        const filtrados = registros.filter(item => {
+            if (isRegistroConfig(item)) return false;
+
+            const tipo = item.tipo || "Despesa";
+            const desc = (item.descricao || "").toLowerCase();
+            const cat = (item.categoria || "").toLowerCase();
+            const mesItem = obterMesAnoItem(item);
+            const modoAtual = normalizarModoPagamento(item.divisao, tipo);
+
+            const bateBusca = desc.includes(busca) || cat.includes(busca);
+            const bateMes = !filtroMes || filtroMes === "TODOS" || mesItem === filtroMes;
+            const bateModo = filtroModo === "TODOS" || modoAtual === filtroModo;
+            const bateEnvio = filtroEnvio === "TODOS"
+                || (filtroEnvio === "ENVIADO" && Boolean(item.andrew_enviou))
+                || (filtroEnvio === "PENDENTE" && !item.andrew_enviou);
+            const bateStatus = filtroStatus === "TODOS" || item.status === filtroStatus;
+            return bateBusca && bateMes && bateModo && bateEnvio && bateStatus;
+        });
+
+        filtrados.sort((a, b) => {
+            const tipoA = (a.tipo || "Despesa") === "Receita" ? 0 : 1;
+            const tipoB = (b.tipo || "Despesa") === "Receita" ? 0 : 1;
+            if (tipoA !== tipoB) return tipoA - tipoB;
+
+            const dataA = a.vencimento || a.data || "9999-12-31";
+            const dataB = b.vencimento || b.data || "9999-12-31";
+            if (dataA !== dataB) return dataA.localeCompare(dataB);
+
+            return a.id - b.id;
+        });
+
+        filtrados.forEach(item => {
+            const tr = document.createElement("tr");
+            const tipo = item.tipo || "Despesa";
+            const isFixa = Boolean(item.fixa);
+            const isEnviado = Boolean(item.andrew_enviou);
+            const travada = isLinhaTravada(item);
+            const valorNum = parseFloat(item.valor) || 0;
+            const modoAtual = normalizarModoPagamento(item.divisao, tipo);
+            const isCdi = tipo === "Receita" && modoAtual === "Cofrinho115";
+            const editandoMobile = linhaExpandidaMobileId === item.id;
+
+            if (tipo === "Receita") tr.classList.add(isCdi ? "row-cdi" : "row-receita");
+            if (travada) tr.classList.add("row-travada");
+            if (editandoMobile) tr.classList.add("mobile-editando");
+
+            const farol = calcularFarol(item);
+            const desabilitarCampos = travada ? "disabled" : "";
+            const classeModo = obterClasseModo(modoAtual);
+
+            const calcCdi = isCdi ? calcularRendimentoCofrinho(valorNum, item.vencimento || item.data) : null;
+            const subCdiHtml = (isCdi && valorNum > 0)
+                ? `<span class="cdi-sub-info">${t("subCdiLinha")(formatarMoeda(calcCdi.rendimento), formatarMoeda(calcCdi.total))}</span>`
+                : "";
+
+            const labelStatusPago = tipo === "Receita"
+                ? (isCdi ? t("stGuardado") : t("stRecebido"))
+                : t("stPago");
+
+            const corValor = isCdi ? "var(--gold)" : (tipo === "Receita" ? "var(--mint)" : "var(--text-main)");
+            const dataCurta = formatarDataCurta(item.vencimento || item.data || "");
+
+            tr.innerHTML = `
+                <div class="mobile-card-summary">
+                    <div class="mcs-top" onclick="toggleEdicaoMobile(${item.id})">
+                        <div class="mcs-info">
+                            <div class="mcs-title">${isFixa ? "📌 " : ""}${escaparHtml(item.descricao)}</div>
+                            <div class="mcs-meta">
+                                <span>${escaparHtml(item.categoria)}</span>
+                                ${dataCurta ? `<span>• ${dataCurta}</span>` : ""}
+                                <span>• ${farol.texto}</span>
+                            </div>
+                        </div>
+                        <div class="mcs-right">
+                            <div class="mcs-val" style="color: ${corValor};">${formatarMoeda(valorNum)}</div>
+                            ${(isCdi && valorNum > 0) ? `<div class="mcs-sub">+${formatarMoeda(calcCdi.rendimento)} CDI</div>` : ""}
+                            <div class="mcs-expand-hint">${editandoMobile ? t("tapCloseHint") : t("tapEditHint")}</div>
+                        </div>
+                    </div>
+                    <div class="mcs-quick-actions">
+                        <select class="badge-select ${isEnviado ? 'envio-ok' : 'envio-pendente'}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'andrew_enviou', this.value === 'true')">
+                            <option value="false" ${!isEnviado ? 'selected' : ''}>${t("envioNao")}</option>
+                            <option value="true" ${isEnviado ? 'selected' : ''}>${t("envioSim")}</option>
+                        </select>
+                        <select class="badge-select ${item.status === 'Pago' ? 'status-pago' : 'status-pendente'}" onchange="editarCampo(${item.id}, 'status', this.value)">
+                            <option value="Pendente" ${item.status === 'Pendente' ? 'selected' : ''}>${t("stPendente")}</option>
+                            <option value="Pago" ${item.status === 'Pago' ? 'selected' : ''}>${labelStatusPago}</option>
+                        </select>
+                    </div>
+                </div>
+                <td class="col-fixa">
+                    <span class="mobile-label">${t("thFixa")}</span>
+                    <button type="button" class="btn-fixa-toggle ${isFixa ? 'ativa' : ''}" ${desabilitarCampos} onclick="editarCampo(${item.id}, 'fixa', ${!isFixa})">
+                        ${isFixa ? t("fixaSim") : t("fixaNao")}
+                    </button>
+                </td>
+                <td class="col-tipo">
+                    <span class="mobile-label">${t("thTipo")}</span>
+                    <select class="badge-select ${tipo === 'Receita' ? 'tipo-receita' : 'tipo-despesa'}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'tipo', this.value)">
+                        <option value="Despesa" ${tipo === 'Despesa' ? 'selected' : ''}>${t("rowDespesa")}</option>
+                        <option value="Receita" ${tipo === 'Receita' ? 'selected' : ''}>${t("rowEntrada")}</option>
+                    </select>
+                </td>
+                <td class="col-venc">
+                    <span class="mobile-label">${t("thVenc")}</span>
+                    <input type="date" class="cell-input" ${desabilitarCampos} value="${item.vencimento || item.data || ''}" onchange="editarCampo(${item.id}, 'vencimento', this.value)">
+                </td>
+                <td class="col-prazo">
+                    <span class="mobile-label">${t("thPrazo")}</span>
+                    <span class="prazo-badge ${farol.classe}">${farol.texto}</span>
+                </td>
+                <td class="col-desc">
+                    <span class="mobile-label">${t("thDesc")}</span>
+                    <textarea rows="1" class="cell-textarea" ${desabilitarCampos} oninput="autoAjustarAltura(this)" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); this.blur();}" onchange="editarCampo(${item.id}, 'descricao', this.value)">${escaparHtml(item.descricao)}</textarea>
+                </td>
+                <td class="col-cat">
+                    <span class="mobile-label">${t("thCat")}</span>
+                    <textarea rows="1" class="cell-textarea" ${desabilitarCampos} oninput="autoAjustarAltura(this)" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); this.blur();}" onchange="editarCampo(${item.id}, 'categoria', this.value)">${escaparHtml(item.categoria)}</textarea>
+                </td>
+                <td class="col-modo">
+                    <span class="mobile-label">${t("thModo")}</span>
+                    ${tipo === "Receita"
+                        ? `<select class="badge-select ${classeModo}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'divisao', this.value)">
+                            <option value="Transferencia" ${modoAtual === 'Transferencia' ? 'selected' : ''}>${t("modoTransf")}</option>
+                            <option value="Pix" ${modoAtual === 'Pix' ? 'selected' : ''}>${t("modoPix")}</option>
+                            <option value="Cofrinho115" ${modoAtual === 'Cofrinho115' ? 'selected' : ''}>${t("modoCdi")}</option>
+                           </select>`
+                        : `<select class="badge-select ${classeModo}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'divisao', this.value)">
+                            <option value="Boleto" ${modoAtual === 'Boleto' ? 'selected' : ''}>${t("modoBoleto")}</option>
+                            <option value="Pix" ${modoAtual === 'Pix' ? 'selected' : ''}>${t("modoPix")}</option>
+                            <option value="DebitoAuto" ${modoAtual === 'DebitoAuto' ? 'selected' : ''}>${t("modoDebito")}</option>
+                           </select>`
+                    }
+                </td>
+                <td class="col-valor">
+                    <span class="mobile-label">${t("thValor")}</span>
+                    <input type="text" inputmode="decimal" class="cell-input money-input ${valorNum === 0 ? 'valor-zerado' : ''}" ${desabilitarCampos} style="color: ${corValor}; font-weight: 700;" value="${formatarMoeda(valorNum)}" onfocus="aoFocarValor(this, ${valorNum})" onblur="aoSairValor(this, ${item.id})" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
+                    ${subCdiHtml}
+                </td>
+                <td class="col-andrew">
+                    <span class="mobile-label">${t("thAndrewEnviou")}</span>
+                    <select class="badge-select ${isEnviado ? 'envio-ok' : 'envio-pendente'}" ${desabilitarCampos} onchange="editarCampo(${item.id}, 'andrew_enviou', this.value === 'true')">
+                        <option value="false" ${!isEnviado ? 'selected' : ''}>${t("envioNao")}</option>
+                        <option value="true" ${isEnviado ? 'selected' : ''}>${t("envioSim")}</option>
+                    </select>
+                </td>
+                <td class="col-status">
+                    <span class="mobile-label">${t("thStatus")}</span>
+                    <select class="badge-select ${item.status === 'Pago' ? 'status-pago' : 'status-pendente'}" onchange="editarCampo(${item.id}, 'status', this.value)">
+                        <option value="Pendente" ${item.status === 'Pendente' ? 'selected' : ''}>${t("stPendente")}</option>
+                        <option value="Pago" ${item.status === 'Pago' ? 'selected' : ''}>${labelStatusPago}</option>
+                    </select>
+                </td>
+                <td class="col-acoes">
+                    ${travada
+                        ? `<span class="lock-badge" title="${t("lockTooltip")}">🔒</span>`
+                        : `<span class="open-badge">•</span>`
+                    }
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+        });
+
+        ajustarTodasTextareas();
+        atualizarResumo(filtrados);
+    }
+
+    window.addEventListener("resize", ajustarTodasTextareas);
+
+    function avancarUmMesData(dataStr) {
+        if (!dataStr || dataStr.length < 10) return "";
+        const [anoStr, mesStr, diaStr] = dataStr.split("-");
+        let ano = parseInt(anoStr, 10);
+        let mes = parseInt(mesStr, 10) + 1;
+        if (mes > 12) {
+            mes = 1;
+            ano += 1;
+        }
+        const ultimoDiaMes = new Date(ano, mes, 0).getDate();
+        const dia = Math.min(parseInt(diaStr, 10), ultimoDiaMes);
+        return `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+    }
+
+    async function gerarProximoMes() {
+        const filtroMes = document.getElementById("filtroMes").value;
+        const visiveis = registros.filter(r => !isRegistroConfig(r));
+        const mesesExistentes = Array.from(new Set(visiveis.map(obterMesAnoItem).filter(Boolean))).sort();
+        const mesBase = (filtroMes && filtroMes !== "TODOS")
+            ? filtroMes
+            : (mesesExistentes[mesesExistentes.length - 1] || obterDataHojeLocal().slice(0, 7));
+
+        const fixasDoMes = visiveis.filter(r => r.fixa && obterMesAnoItem(r) === mesBase);
+        if (fixasDoMes.length === 0) {
+            alert(t("semFixasAviso"));
+            return;
+        }
+
+        const proximoMes = avancarUmMesData(`${mesBase}-01`).slice(0, 7);
+        if (!confirm(t("confirmarGerar")(fixasDoMes.length, formatarNomeMes(proximoMes)))) {
+            return;
+        }
+
+        setStatus(t("statusGenerating"), "#fbbf24");
+        const baseId = Date.now();
+        const novos = fixasDoMes.map((item, idx) => ({
+            id: baseId + idx,
+            fixa: true,
+            tipo: item.tipo || "Despesa",
+            data: avancarUmMesData(item.data || `${mesBase}-01`),
+            vencimento: item.vencimento ? avancarUmMesData(item.vencimento) : "",
+            descricao: item.descricao,
+            categoria: item.categoria,
+            pagou: "Lally",
+            divisao: normalizarModoPagamento(item.divisao, item.tipo || "Despesa"),
+            valor: 0.00,
+            andrew_enviou: false,
+            status: "Pendente"
+        }));
+
+        const { error } = await db.from("lancamentos").insert(novos);
+        if (!error) {
+            registros.push(...novos);
+            atualizarFiltroMeses();
+            document.getElementById("filtroMes").value = proximoMes;
+            atualizarBotaoIA();
+            renderizarTabela();
+            setStatus(t("statusSync"), "#34d399");
+        } else {
+            setStatus(t("statusErrCreate"), "#f43f5e");
+            console.error(error);
+        }
+    }
+
+    async function editarCampo(id, campo, novoValor) {
+        setStatus(t("statusSaving"), "#fbbf24");
+        const index = registros.findIndex(r => r.id === id);
+        if (index !== -1) {
+            registros[index][campo] = novoValor;
+            if (campo === "vencimento") {
+                registros[index].data = novoValor;
+                atualizarFiltroMeses();
+                atualizarBotaoIA();
+            }
+            if (campo === "tipo") {
+                registros[index].divisao = novoValor === "Receita" ? "Transferencia" : "Boleto";
+            }
+            renderizarTabela();
+        }
+
+        let payload = { [campo]: novoValor };
+        if (campo === "vencimento") {
+            payload = { vencimento: novoValor, data: novoValor };
+        } else if (campo === "tipo") {
+            payload = { tipo: novoValor, divisao: novoValor === "Receita" ? "Transferencia" : "Boleto" };
+        }
+
+        const { error } = await db
+            .from("lancamentos")
+            .update(payload)
+            .eq("id", id);
+
+        if (!error) setStatus(t("statusSync"), "#34d399");
+        else setStatus(t("statusErrSave"), "#f43f5e");
+    }
+
+    async function adicionarLinha(tipo = "Despesa") {
+        setStatus(t("statusAdding"), "#fbbf24");
+        const filtroMes = document.getElementById("filtroMes").value;
+        const hoje = obterDataHojeLocal();
+        const dataBase = (filtroMes && filtroMes !== "TODOS" && filtroMes !== hoje.slice(0, 7))
+            ? `${filtroMes}-01`
+            : hoje;
+
+        const novoId = Date.now();
+        const novoItem = {
+            id: novoId,
+            fixa: false,
+            tipo: tipo,
+            data: dataBase,
+            vencimento: dataBase,
+            descricao: tipo === "Receita" ? t("novoEntradaDesc") : t("novoDespesaDesc"),
+            categoria: tipo === "Receita" ? t("novoEntradaCat") : t("novoDespesaCat"),
+            pagou: "Lally",
+            divisao: tipo === "Receita" ? "Transferencia" : "Boleto",
+            valor: 0.00,
+            andrew_enviou: false,
+            status: "Pendente"
+        };
+
+        registros.push(novoItem);
+        linhaExpandidaMobileId = novoId;
+        atualizarFiltroMeses();
+        atualizarBotaoIA();
+        renderizarTabela();
+
+        const { error } = await db.from("lancamentos").insert([novoItem]);
+        if (!error) setStatus(t("statusSync"), "#34d399");
+        else setStatus(t("statusErrCreate"), "#f43f5e");
     }
 </script>
 
