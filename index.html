@@ -8,34 +8,8 @@
     <meta name="apple-mobile-web-app-title" content="Lally & Drew">
     <meta name="theme-color" content="#0d0f17">
     <link rel="icon" type="image/png" href="./icon.png">
-    <link rel="apple-touch-icon" id="appleIconPng">
+    <link rel="apple-touch-icon" href="./icon.png">
     <title>Lally & Drew ⚡ — Contas a Pagar</title>
-    <script>
-      (function() {
-        function gerarIconeDL(size) {
-          const c = document.createElement('canvas');
-          c.width = size; c.height = size;
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#0d0f17';
-          ctx.fillRect(0, 0, size, size);
-          const grad = ctx.createLinearGradient(0, 0, size, size);
-          grad.addColorStop(0, '#fde68a');
-          grad.addColorStop(0.5, '#fbbf24');
-          grad.addColorStop(1, '#d97706');
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = Math.max(2, size * 0.05);
-          ctx.strokeRect(size * 0.04, size * 0.04, size * 0.92, size * 0.92);
-          ctx.fillStyle = grad;
-          ctx.font = '900 ' + Math.floor(size * 0.36) + 'px -apple-system, Arial Black, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('D&L', size / 2, size * 0.54);
-          return c.toDataURL('image/png');
-        }
-        document.getElementById('faviconPng').href = gerarIconeDL(64);
-        document.getElementById('appleIconPng').href = gerarIconeDL(180);
-      })();
-    </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
@@ -965,6 +939,10 @@
                 cursor: pointer;
             }
 
+            .mcs-top.travado {
+                cursor: default;
+            }
+
             .mcs-info {
                 flex: 1;
                 min-width: 0;
@@ -1010,6 +988,11 @@
                 font-size: 10.5px;
                 color: var(--text-muted);
                 margin-top: 2px;
+            }
+
+            .mcs-expand-hint.travado {
+                color: var(--mint);
+                font-weight: 700;
             }
 
             .mcs-quick-actions {
@@ -1487,6 +1470,8 @@
     }
 
     function toggleEdicaoMobile(id) {
+        const alvo = registros.find(r => r.id === id);
+        if (alvo && isLinhaTravada(alvo)) return;
         linhaExpandidaMobileId = (linhaExpandidaMobileId === id) ? null : id;
         renderizarTabela();
     }
@@ -1651,6 +1636,7 @@
             btnFiltros: "⚙️ Filtros ▾",
             tapEditHint: "Toque para editar ▾",
             tapCloseHint: "Fechar edição ▴",
+            lockedHint: "🔒 Travado",
             statusSync: "Nosso controle financeiro • Cofre trancado",
             statusSyncing: "Sincronizando...",
             statusSaving: "Salvando...",
@@ -1756,6 +1742,7 @@
             btnFiltros: "⚙️ Filters ▾",
             tapEditHint: "Tap to edit ▾",
             tapCloseHint: "Close edit ▴",
+            lockedHint: "🔒 Locked",
             statusSync: "Our shared finances • Vault locked",
             statusSyncing: "Syncing...",
             statusSaving: "Saving...",
@@ -2434,7 +2421,7 @@
             const valorNum = parseFloat(item.valor) || 0;
             const modoAtual = normalizarModoPagamento(item.divisao, tipo);
             const isCdi = tipo === "Receita" && modoAtual === "Cofrinho115";
-            const editandoMobile = linhaExpandidaMobileId === item.id;
+            const editandoMobile = !travada && (linhaExpandidaMobileId === item.id);
 
             if (tipo === "Receita") tr.classList.add(isCdi ? "row-cdi" : "row-receita");
             if (travada) tr.classList.add("row-travada");
@@ -2458,7 +2445,7 @@
 
             tr.innerHTML = `
                 <div class="mobile-card-summary">
-                    <div class="mcs-top" onclick="toggleEdicaoMobile(${item.id})">
+                    <div class="mcs-top ${travada ? 'travado' : ''}" ${travada ? '' : `onclick="toggleEdicaoMobile(${item.id})"`}>
                         <div class="mcs-info">
                             <div class="mcs-title">${isFixa ? "📌 " : ""}${escaparHtml(item.descricao)}</div>
                             <div class="mcs-meta">
@@ -2470,7 +2457,7 @@
                         <div class="mcs-right">
                             <div class="mcs-val" style="color: ${corValor};">${formatarMoeda(valorNum)}</div>
                             ${(isCdi && valorNum > 0) ? `<div class="mcs-sub">+${formatarMoeda(calcCdi.rendimento)} CDI</div>` : ""}
-                            <div class="mcs-expand-hint">${editandoMobile ? t("tapCloseHint") : t("tapEditHint")}</div>
+                            <div class="mcs-expand-hint ${travada ? 'travado' : ''}">${travada ? t("lockedHint") : (editandoMobile ? t("tapCloseHint") : t("tapEditHint"))}</div>
                         </div>
                     </div>
                     <div class="mcs-quick-actions">
@@ -2633,6 +2620,9 @@
         const index = registros.findIndex(r => r.id === id);
         if (index !== -1) {
             registros[index][campo] = novoValor;
+            if (campo === "status" && novoValor === "Pago" && linhaExpandidaMobileId === id) {
+                linhaExpandidaMobileId = null;
+            }
             if (campo === "vencimento") {
                 registros[index].data = novoValor;
                 atualizarFiltroMeses();
