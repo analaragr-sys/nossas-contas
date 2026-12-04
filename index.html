@@ -8,8 +8,8 @@
     <meta name="apple-mobile-web-app-title" content="Lally & Drew">
     <meta name="theme-color" content="#0d0f17">
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/26a1.png">
-    <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/26a1.png">
+    <link rel="icon" type="image/png" href="./icon.png">
+    <link rel="apple-touch-icon" href="./icon.png">
     <title>Lally & Drew ⚡ — Contas a Pagar</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
@@ -724,9 +724,6 @@
             color: var(--text-muted);
         }
 
-        /* =========================================================
-           MOBILE COMPACTO ESTILO APP DE BANCO (iPhone, Pixel, Samsung, Motorola)
-           ========================================================= */
         @media (max-width: 768px) {
             body {
                 padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
@@ -800,7 +797,6 @@
                 min-height: 42px;
             }
 
-            /* Gavetas compactas 2x3 */
             .kpi-grid {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 8px;
@@ -829,7 +825,6 @@
                 margin-top: 4px;
             }
 
-            /* Toolbar enxuta: Busca + Botão Filtros */
             .toolbar {
                 flex-direction: column;
                 align-items: stretch;
@@ -885,7 +880,6 @@
                 padding: 6px 8px;
             }
 
-            /* Lista limpa estilo extrato de banco */
             .table-wrapper {
                 background: transparent;
                 border: none;
@@ -928,7 +922,6 @@
                 border-color: rgba(251, 191, 36, 0.4);
             }
 
-            /* Resumo compacto sempre visível (2 linhas limpas) */
             .mobile-card-summary {
                 display: flex;
                 flex-direction: column;
@@ -1006,7 +999,6 @@
                 border-radius: 10px;
             }
 
-            /* Campos completos ficam escondidos até tocar para editar */
             tbody tr td {
                 display: none;
             }
@@ -2704,9 +2696,10 @@
         const { error } = await db.from("lancamentos").delete().eq("id", id);
         if (!error) setStatus(t("statusSync"), "#34d399");
         else setStatus(t("statusErrRemove"), "#f43f5e");
-        if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js');
     }
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js');
     }
 </script>
 
