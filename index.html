@@ -424,6 +424,38 @@
             border-color: var(--gold);
         }
 
+        .saldo-cdi-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(52, 211, 153, 0.2);
+            font-size: 11.5px;
+            color: var(--mint);
+            font-weight: 700;
+            flex-wrap: wrap;
+        }
+
+        .saldo-cdi-input {
+            width: 88px;
+            background: var(--bg-body);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            color: var(--mint);
+            padding: 5px 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: right;
+            outline: none;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .saldo-cdi-input:focus {
+            border-color: var(--mint);
+        }
+
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(-4px); }
             to { opacity: 1; transform: translateY(0); }
@@ -821,7 +853,8 @@
                 margin-top: 3px;
             }
 
-            .cofrinho-prev-input {
+            .cofrinho-prev-input,
+            .saldo-cdi-input {
                 width: 100%;
                 font-size: 16px;
                 padding: 6px 8px;
@@ -1336,7 +1369,13 @@
                 <span class="drawer-arrow">▾</span>
             </div>
             <h2 id="valorSaldo" style="color: var(--mint);">R$ 0,00</h2>
-            <div class="drawer-content" id="subSaldo">Entradas recebidas − saídas</div>
+            <div class="drawer-content">
+                <div id="subSaldo">Entradas recebidas − saídas</div>
+                <div class="saldo-cdi-row" onclick="event.stopPropagation()">
+                    <span id="lblRendimentoSaldo">+ Rendimento CDI (R$)</span>
+                    <input type="text" inputmode="decimal" id="inputRendimentoSaldo" class="saldo-cdi-input" value="0,00" onfocus="this.select()" onblur="salvarRendimentoSaldo(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
+                </div>
+            </div>
         </div>
 
         <div class="kpi-drawer card-cofrinho" onclick="toggleGaveta(this)">
@@ -1350,10 +1389,6 @@
                 <div class="cofrinho-prev-row" onclick="event.stopPropagation()">
                     <span id="lblSaldoAnteriorCofrinho">+ Saldo anterior (R$)</span>
                     <input type="text" inputmode="decimal" id="inputSaldoAnteriorCofrinho" class="cofrinho-prev-input" value="0,00" onfocus="this.select()" onblur="salvarSaldoAnteriorCofrinho(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
-                </div>
-                <div class="cofrinho-prev-row" onclick="event.stopPropagation()">
-                    <span id="lblRendimentoManualCofrinho">+ Rendimento manual (R$)</span>
-                    <input type="text" inputmode="decimal" id="inputRendimentoManualCofrinho" class="cofrinho-prev-input" value="0,00" onfocus="this.select()" onblur="salvarRendimentoManualCofrinho(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
                 </div>
             </div>
         </div>
@@ -1463,13 +1498,13 @@
 
     const TAXA_CDI_ANUAL = 14.65;
     const CONFIG_COFRINHO_ID = 1;
-    const CONFIG_COFRINHO_RENDIMENTO_ID = 2;
+    const CONFIG_SALDO_CDI_ID = 2;
 
     let saldoAnteriorCofrinho = parseFloat(localStorage.getItem("lally_cofrinho_anterior")) || 0;
     document.getElementById("inputSaldoAnteriorCofrinho").value = saldoAnteriorCofrinho.toFixed(2).replace(".", ",");
 
-    let rendimentoManualCofrinho = parseFloat(localStorage.getItem("lally_cofrinho_rendimento_manual")) || 0;
-    document.getElementById("inputRendimentoManualCofrinho").value = rendimentoManualCofrinho.toFixed(2).replace(".", ",");
+    let rendimentoSaldo = parseFloat(localStorage.getItem("lally_saldo_rendimento_cdi")) || 0;
+    document.getElementById("inputRendimentoSaldo").value = rendimentoSaldo.toFixed(2).replace(".", ",");
 
     function toggleFiltrosMobile() {
         const fg = document.getElementById("filterGroup");
@@ -1494,9 +1529,9 @@
     function isRegistroConfig(item) {
         const idNum = Number(item.id);
         return idNum === CONFIG_COFRINHO_ID
-            || idNum === CONFIG_COFRINHO_RENDIMENTO_ID
+            || idNum === CONFIG_SALDO_CDI_ID
             || item.tipo === "ConfigCofrinho"
-            || item.tipo === "ConfigCofrinhoRendimento";
+            || item.tipo === "ConfigSaldoCDI";
     }
 
     function sincronizarConfigDaNuvem() {
@@ -1510,13 +1545,13 @@
             }
         }
 
-        const cfgRend = registros.find(r => Number(r.id) === CONFIG_COFRINHO_RENDIMENTO_ID || r.tipo === "ConfigCofrinhoRendimento");
-        if (cfgRend) {
-            rendimentoManualCofrinho = parseFloat(cfgRend.valor) || 0;
-            localStorage.setItem("lally_cofrinho_rendimento_manual", String(rendimentoManualCofrinho));
-            const inputRend = document.getElementById("inputRendimentoManualCofrinho");
-            if (inputRend && document.activeElement !== inputRend) {
-                inputRend.value = rendimentoManualCofrinho.toFixed(2).replace(".", ",");
+        const cfgSaldo = registros.find(r => Number(r.id) === CONFIG_SALDO_CDI_ID || r.tipo === "ConfigSaldoCDI");
+        if (cfgSaldo) {
+            rendimentoSaldo = parseFloat(cfgSaldo.valor) || 0;
+            localStorage.setItem("lally_saldo_rendimento_cdi", String(rendimentoSaldo));
+            const inputSaldo = document.getElementById("inputRendimentoSaldo");
+            if (inputSaldo && document.activeElement !== inputSaldo) {
+                inputSaldo.value = rendimentoSaldo.toFixed(2).replace(".", ",");
             }
         }
     }
@@ -1559,30 +1594,30 @@
         else setStatus(t("statusErrSave"), "#f43f5e");
     }
 
-    async function salvarRendimentoManualCofrinho(input) {
+    async function salvarRendimentoSaldo(input) {
         const num = parseValorContabil(input.value);
-        rendimentoManualCofrinho = num;
-        localStorage.setItem("lally_cofrinho_rendimento_manual", String(num));
+        rendimentoSaldo = num;
+        localStorage.setItem("lally_saldo_rendimento_cdi", String(num));
         input.value = num.toFixed(2).replace(".", ",");
         renderizarTabela();
 
         setStatus(t("statusSaving"), "#fbbf24");
         const cfgPayload = {
-            id: CONFIG_COFRINHO_RENDIMENTO_ID,
+            id: CONFIG_SALDO_CDI_ID,
             fixa: false,
-            tipo: "ConfigCofrinhoRendimento",
+            tipo: "ConfigSaldoCDI",
             data: "2000-01-01",
             vencimento: "",
-            descricao: "Rendimento Manual Cofrinho",
+            descricao: "Rendimento CDI Saldo",
             categoria: "Config",
             pagou: "Lally",
-            divisao: "Cofrinho115",
+            divisao: "Pix",
             valor: num,
             andrew_enviou: false,
             status: "Pago"
         };
 
-        const idx = registros.findIndex(r => Number(r.id) === CONFIG_COFRINHO_RENDIMENTO_ID || r.tipo === "ConfigCofrinhoRendimento");
+        const idx = registros.findIndex(r => Number(r.id) === CONFIG_SALDO_CDI_ID || r.tipo === "ConfigSaldoCDI");
         if (idx !== -1) {
             registros[idx].valor = num;
         } else {
@@ -1717,12 +1752,12 @@
             subFaltaPagar: "Contas ainda em aberto para quitar.",
             subTudoPago: "Todas as contas quitadas! ✦",
             lblSaldo: "💰 Saldo",
+            lblRendimentoSaldo: "+ Rendimento CDI (R$)",
             subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai} (pagas + cofrinho).`,
             subSaldoNeg: (ent, sai) => `Saiu ${sai} vs. ${ent} que entrou.`,
             lblCofrinho: "🐷 Cofrinho 115%",
             subCofrinho: (base, rend) => `Guardado no mês: ${base} • CDI: +${rend}`,
             lblSaldoAnteriorCofrinho: "+ Saldo anterior (R$)",
-            lblRendimentoManualCofrinho: "+ Rendimento manual (R$)",
             subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
             searchPlaceholder: "🔍 Buscar...",
             optMesTodos: "Mês: Todos",
@@ -1824,12 +1859,12 @@
             subFaltaPagar: "Bills still unpaid.",
             subTudoPago: "All bills paid! ✦",
             lblSaldo: "💰 Balance",
+            lblRendimentoSaldo: "+ CDI Yield (R$)",
             subSaldoPos: (ent, sai) => `In ${ent} − out ${sai} (paid + stash).`,
             subSaldoNeg: (ent, sai) => `Out ${sai} vs. ${ent} in.`,
             lblCofrinho: "🐷 115% Stash",
             subCofrinho: (base, rend) => `Saved this month: ${base} • CDI: +${rend}`,
             lblSaldoAnteriorCofrinho: "+ Prior balance (R$)",
-            lblRendimentoManualCofrinho: "+ Manual yield (R$)",
             subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
             searchPlaceholder: "🔍 Search...",
             optMesTodos: "Month: All",
@@ -1969,9 +2004,9 @@
         document.getElementById("lblFaltaAndrew").innerText = t("lblFaltaAndrew");
         document.getElementById("lblFaltaPagar").innerText = t("lblFaltaPagar");
         document.getElementById("lblSaldo").innerText = t("lblSaldo");
+        document.getElementById("lblRendimentoSaldo").innerText = t("lblRendimentoSaldo");
         document.getElementById("lblCofrinho").innerText = t("lblCofrinho");
         document.getElementById("lblSaldoAnteriorCofrinho").innerText = t("lblSaldoAnteriorCofrinho");
-        document.getElementById("lblRendimentoManualCofrinho").innerText = t("lblRendimentoManualCofrinho");
         document.getElementById("campoBusca").placeholder = t("searchPlaceholder");
         document.getElementById("optModoTodos").innerText = t("optModoTodos");
         document.getElementById("optModoBoleto").innerText = t("optModoBoleto");
@@ -2032,7 +2067,7 @@
         const faltaPagar = totalMes - totalPago;
 
         const baseCdi = entradasCdiMes.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
-        const totalCdi = entradasCdiMes.reduce((acc, r) => acc + calcularRendimentoCofrinho(r.valor, r.vencimento || r.data).total, 0) + saldoAnteriorCofrinho + rendimentoManualCofrinho;
+        const totalCdi = entradasCdiMes.reduce((acc, r) => acc + calcularRendimentoCofrinho(r.valor, r.vencimento || r.data).total, 0) + saldoAnteriorCofrinho;
 
         const fixas = despesasMes.filter(r => r.fixa);
         const avulsas = despesasMes.filter(r => !r.fixa);
@@ -2390,9 +2425,9 @@
         });
 
         const totalSaidasCaixa = despesasPagas + guardadoCofrinhoMes;
-        const saldoEmConta = entradasDisponiveis - totalSaidasCaixa;
-        const rendimentoCofrinho = (totalCofrinhoComCdi - guardadoCofrinhoMes) + rendimentoManualCofrinho;
-        const totalGeralCofrinho = totalCofrinhoComCdi + saldoAnteriorCofrinho + rendimentoManualCofrinho;
+        const saldoEmConta = (entradasDisponiveis - totalSaidasCaixa) + rendimentoSaldo;
+        const rendimentoCofrinho = totalCofrinhoComCdi - guardadoCofrinhoMes;
+        const totalGeralCofrinho = totalCofrinhoComCdi + saldoAnteriorCofrinho;
 
         document.getElementById("totalContas").innerText = formatarMoeda(totalContas);
         document.getElementById("subTotalContas").innerText = t("subTotalContas")(qtdDespesas);
