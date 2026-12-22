@@ -1,3 +1,3 @@
-self.addEventListener('fetch', function(event) {
-    event.respondWith(fetch(event.request));
-});
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+}
