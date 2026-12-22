@@ -1479,7 +1479,7 @@
                     <span id="lblSaldoAnteriorCofrinho">+ Saldo anterior (R$)</span>
                     <input type="text" inputmode="decimal" id="inputSaldoAnteriorCofrinho" class="cofrinho-prev-input" value="0,00" onfocus="this.select()" onblur="salvarSaldoAnteriorCofrinho(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
                 </div>
-                <div class="cofrinho-ret-row" onclick="event.stopPropagation()">
+                <div class="cofrinho-ret-row" id="rowRetiradaCofrinho" onclick="event.stopPropagation()">
                     <span id="lblRetiradaCofrinho">- Retirada do cofrinho (R$)</span>
                     <input type="text" inputmode="decimal" id="inputRetiradaCofrinho" class="cofrinho-ret-input" value="0,00" onfocus="this.select()" onblur="salvarRetiradaCofrinho(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
                 </div>
@@ -1662,19 +1662,25 @@
 
     function aplicarPermissoesUsuario() {
         const cardSaldo = document.getElementById("cardSaldo");
-        if (!cardSaldo) return;
-        const seta = cardSaldo.querySelector(".drawer-arrow");
-        const conteudo = cardSaldo.querySelector(".drawer-content");
+        if (cardSaldo) {
+            const seta = cardSaldo.querySelector(".drawer-arrow");
+            const conteudo = cardSaldo.querySelector(".drawer-content");
 
-        if (isDrew()) {
-            cardSaldo.classList.remove("aberta");
-            cardSaldo.style.cursor = "default";
-            if (seta) seta.style.display = "none";
-            if (conteudo) conteudo.style.display = "none";
-        } else {
-            cardSaldo.style.cursor = "pointer";
-            if (seta) seta.style.display = "inline";
-            if (conteudo) conteudo.style.display = "";
+            if (isDrew()) {
+                cardSaldo.classList.remove("aberta");
+                cardSaldo.style.cursor = "default";
+                if (seta) seta.style.display = "none";
+                if (conteudo) conteudo.style.display = "none";
+            } else {
+                cardSaldo.style.cursor = "pointer";
+                if (seta) seta.style.display = "inline";
+                if (conteudo) conteudo.style.display = "";
+            }
+        }
+
+        const rowRetirada = document.getElementById("rowRetiradaCofrinho");
+        if (rowRetirada) {
+            rowRetirada.style.display = isDrew() ? "none" : "flex";
         }
     }
 
@@ -2723,7 +2729,7 @@
         document.getElementById("subCofrinho").innerText = t("subCofrinho")(
             formatarMoeda(guardadoCofrinhoMes),
             formatarMoeda(rendimentoCofrinho),
-            retiradaCofrinho > 0 ? formatarMoeda(retiradaCofrinho) : ""
+            (!isDrew() && retiradaCofrinho > 0) ? formatarMoeda(retiradaCofrinho) : ""
         );
     }
 
