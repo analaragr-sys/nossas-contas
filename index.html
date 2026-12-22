@@ -1686,9 +1686,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(regs => {
-            regs.forEach(reg => reg.unregister());
-        });
+        navigator.serviceWorker.register('./sw.js');
     }
 
     const idiomaSalvo = localStorage.getItem("lally_drew_lang");
