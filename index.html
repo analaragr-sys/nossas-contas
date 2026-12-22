@@ -11,6 +11,7 @@
     <link rel="apple-touch-icon" href="./icon.png">
     <title>Lally & Drew ⚡ — Contas a Pagar</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         :root {
             --bg-body: #0d0f17;
@@ -286,6 +287,17 @@
         .btn-secondary:hover {
             background-color: #252d44;
             border-color: var(--gold);
+        }
+
+        .btn-warning {
+            background-color: var(--gold-bg);
+            color: var(--gold);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            font-weight: 700;
+        }
+
+        .btn-warning:hover {
+            background-color: rgba(251, 191, 36, 0.24);
         }
 
         .btn-logout {
@@ -791,6 +803,35 @@
             color: var(--text-muted);
         }
 
+        .audit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .audit-card {
+            background: rgba(13, 15, 23, 0.65);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .audit-card small {
+            display: block;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .audit-card strong {
+            font-size: 16px;
+            font-variant-numeric: tabular-nums;
+        }
+
         @media (max-width: 768px) {
             body {
                 padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
@@ -839,7 +880,7 @@
 
             .actions-left {
                 display: grid;
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: repeat(2, 1fr);
                 gap: 6px;
                 width: 100%;
             }
@@ -1194,6 +1235,7 @@
             border-bottom: 1px solid var(--border);
             padding-bottom: 16px;
             margin-bottom: 20px;
+            flex-wrap: wrap;
         }
 
         .ai-modal-header h2 {
@@ -1259,6 +1301,19 @@
             flex-wrap: wrap;
         }
 
+        .mp-table {
+            width: 100%;
+            min-width: 660px;
+            table-layout: auto;
+            border-collapse: collapse;
+        }
+
+        .mp-table th, .mp-table td {
+            padding: 9px 10px;
+            border-bottom: 1px solid rgba(42, 50, 74, 0.6);
+            font-size: 13px;
+        }
+
         @media print {
             @page {
                 size: portrait;
@@ -1272,7 +1327,7 @@
                 padding: 0 !important;
             }
 
-            #lockScreen, #appContainer, .ai-modal-actions {
+            #lockScreen, #appContainer, #mpModalOverlay, .ai-modal-actions {
                 display: none !important;
             }
 
@@ -1350,7 +1405,8 @@
             <div class="actions-left">
                 <button type="button" class="btn-ai-locked" id="btnResumoIA" onclick="abrirResumoIA()">🔒 Resumo IA</button>
                 <button type="button" class="btn-secondary" id="btnRefresh" onclick="carregarDados()">🔄 Atualizar</button>
-                <button type="button" class="btn-fixas" id="btnGerarFixas" onclick="gerarProximoMes()">🔁 Gerar Próximo Mês</button>
+                <button type="button" class="btn-fixas" id="btnGerarFixas" onclick="gerarProximoMes()">🔁 Próx. Mês</button>
+                <button type="button" class="btn-secondary" id="btnExtratoMP" onclick="abrirExtratoMP()">📂 Auditoria MP</button>
             </div>
             <div class="actions-right">
                 <button type="button" class="btn-entrada" id="btnAddEntrada" onclick="adicionarLinha('Receita')">+ Nova Entrada</button>
@@ -1514,12 +1570,84 @@
     </div>
 </div>
 
+<div class="ai-modal-overlay" id="mpModalOverlay" onclick="if(event.target===this) fecharExtratoMP()">
+    <div class="ai-modal-card" style="max-width: 1020px;">
+        <div class="ai-modal-header">
+            <div>
+                <h2 id="mpModalTitle">📂 Auditoria Mercado Pago (.xlsx)</h2>
+                <small id="mpModalSubtitle">Conciliação 100% local • Compara o extrato com o app sem duplicar lançamentos</small>
+            </div>
+            <label class="btn-primary" style="cursor: pointer; padding: 10px 15px; border-radius: 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                📤 Selecionar .xlsx
+                <input type="file" id="mpFileInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="lerArquivoMP(event)">
+            </label>
+        </div>
+
+        <div id="mpAuditBalances" class="audit-grid" style="display: none;">
+            <div class="audit-card">
+                <small>Saldo no Banco (FINAL_BALANCE)</small>
+                <strong id="auditBancoSaldo" style="color: var(--lally-accent);">—</strong>
+            </div>
+            <div class="audit-card">
+                <small>Saldo no App (Lally & Drew)</small>
+                <strong id="auditAppSaldo" style="color: var(--mint);">—</strong>
+            </div>
+            <div class="audit-card">
+                <small>Diferença (Banco − App)</small>
+                <strong id="auditDiffSaldo" style="color: var(--gold);">—</strong>
+            </div>
+            <div class="audit-card">
+                <small>Status da Conferência</small>
+                <strong id="auditCounts" style="font-size: 13px; color: var(--text-main);">—</strong>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+            <input type="text" id="mpBusca" class="search-box" style="flex: 1; min-width: 180px;" placeholder="🔍 Buscar nome, Pix, loja..." onkeyup="renderizarTabelaMP()">
+            <select id="mpFiltroTipo" class="filter-select" onchange="renderizarTabelaMP()">
+                <option value="TODOS">Todos os itens</option>
+                <option value="DIVERGENTE">⚠️ Só Pendentes / Novos</option>
+                <option value="BATIDO">✓ Só Batidos no app</option>
+                <option value="ENTRADA">Entradas (+)</option>
+                <option value="SAIDA">Saídas (−)</option>
+                <option value="REND">Rendimentos</option>
+            </select>
+        </div>
+
+        <div id="mpResumo" style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+            Selecione o arquivo <strong>.xlsx</strong> exportado do Mercado Pago / Mercado Livre para auditar com o app.
+        </div>
+
+        <div style="max-height: 44vh; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: rgba(13, 15, 23, 0.45);">
+            <table class="mp-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th style="text-align: left;">Descrição (TRANSACTION_TYPE)</th>
+                        <th>Valor (R$)</th>
+                        <th>Auditoria</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="mpCorpoTabela"></tbody>
+            </table>
+        </div>
+
+        <div class="ai-modal-actions">
+            <button type="button" class="btn-secondary" onclick="fecharExtratoMP()">Fechar</button>
+        </div>
+    </div>
+</div>
+
 <script>
     const SUPABASE_URL = "https://nutfirrplqmvygjhyrvs.supabase.co";
     const SUPABASE_KEY = "sb_publishable_E5ABsdmHkHSZLOGdd-Hxeg__BoDRaqo";
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let registros = [];
+    let extratoMP = [];
+    let finalBalanceMP = null;
+    let ultimoSaldoApp = 0;
     let realtimeIniciado = false;
     let linhaExpandidaMobileId = null;
 
@@ -1811,6 +1939,7 @@
             btnLang: "🇺🇸 EN",
             btnAiUnlocked: "✨ Resumo IA",
             btnAiLocked: "🔒 Resumo IA",
+            btnExtratoMP: "📂 Auditoria MP",
             aiLockedTitle: (dias) => `Disponível no final do mês (faltam ${dias} dia(s))`,
             aiLockedAlert: (dias) => `🔒 O Resumo IA fica trancado durante o mês para fechar todos os lançamentos com precisão.\n\nEle será liberado automaticamente nos últimos 5 dias do mês (faltam ${dias} dia(s)).`,
             btnPrintReport: "🖨️ Salvar Relatório em PDF",
@@ -1919,6 +2048,7 @@
             btnLang: "🇧🇷 PT",
             btnAiUnlocked: "✨ AI Summary",
             btnAiLocked: "🔒 AI Summary",
+            btnExtratoMP: "📂 MP Audit",
             aiLockedTitle: (dias) => `Unlocks at month-end (${dias} day(s) left)`,
             aiLockedAlert: (dias) => `🔒 The AI Monthly Summary stays locked during the month so all bills can be recorded first.\n\nIt unlocks automatically in the last 5 days of the month (${dias} day(s) remaining).`,
             btnPrintReport: "🖨️ Save Report as PDF",
@@ -2082,6 +2212,7 @@
         document.getElementById("lockBtn").innerText = t("lockBtn");
         document.getElementById("lockError").innerText = t("lockError");
         document.getElementById("btnLang").innerText = t("btnLang");
+        document.getElementById("btnExtratoMP").innerText = t("btnExtratoMP");
         document.getElementById("btnPrintReport").innerText = t("btnPrintReport");
         document.getElementById("btnCloseReport").innerText = t("btnCloseReport");
         document.getElementById("btnRefresh").innerText = t("btnRefresh");
@@ -2360,6 +2491,7 @@
             atualizarFiltroMeses();
             atualizarBotaoIA();
             renderizarTabela();
+            if (extratoMP.length > 0) renderizarTabelaMP();
             setStatus(t("statusSync"), "#34d399");
         } else {
             setStatus(t("statusErrConn"), "#f43f5e");
@@ -2520,6 +2652,7 @@
 
         const totalSaidasCaixa = despesasPagas + guardadoCofrinhoMes;
         const saldoEmConta = (entradasDisponiveis - totalSaidasCaixa) + rendimentoSaldo;
+        ultimoSaldoApp = saldoEmConta;
         const rendimentoCofrinho = totalCofrinhoComCdi - guardadoCofrinhoMes;
         const totalGeralCofrinho = totalCofrinhoComCdi + saldoAnteriorCofrinho - retiradaCofrinho;
 
@@ -2886,6 +3019,245 @@
         const { error } = await db.from("lancamentos").insert([novoItem]);
         if (!error) setStatus(t("statusSync"), "#34d399");
         else setStatus(t("statusErrCreate"), "#f43f5e");
+    }
+
+    function abrirExtratoMP() {
+        document.getElementById("mpModalOverlay").style.display = "flex";
+        if (extratoMP.length > 0) renderizarTabelaMP();
+    }
+
+    function fecharExtratoMP() {
+        document.getElementById("mpModalOverlay").style.display = "none";
+    }
+
+    function parseDataMP(val) {
+        if (!val) return obterDataHojeLocal();
+        if (typeof val === "number") {
+            const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+            return d.toISOString().slice(0, 10);
+        }
+        const s = String(val).trim();
+        const m = s.match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/);
+        if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        return obterDataHojeLocal();
+    }
+
+    function lerArquivoMP(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
+
+            finalBalanceMP = null;
+            const balHeaderIdx = rows.findIndex(r =>
+                r && r.some(c => String(c || "").toUpperCase().includes("FINAL_BALANCE"))
+            );
+            if (balHeaderIdx !== -1 && rows[balHeaderIdx + 1]) {
+                const colIdx = rows[balHeaderIdx].findIndex(c => String(c || "").toUpperCase().includes("FINAL_BALANCE"));
+                if (colIdx !== -1 && rows[balHeaderIdx + 1][colIdx] !== undefined) {
+                    finalBalanceMP = parseValorContabil(rows[balHeaderIdx + 1][colIdx]);
+                }
+            }
+
+            const headerIdx = rows.findIndex(r =>
+                r && r.some(c => String(c || "").toUpperCase().includes("TRANSACTION_TYPE"))
+            );
+            if (headerIdx === -1) {
+                document.getElementById("mpResumo").innerText = "Não encontrei o cabeçalho TRANSACTION_TYPE neste arquivo.";
+                return;
+            }
+
+            const header = rows[headerIdx].map(c => String(c || "").trim().toUpperCase());
+            const idxData = header.findIndex(h => h.includes("RELEASE_DATE") || h.includes("DATE"));
+            const idxDesc = header.findIndex(h => h.includes("TRANSACTION_TYPE"));
+            const idxRef = header.findIndex(h => h.includes("REFERENCE_ID"));
+            const idxVal = header.findIndex(h => h.includes("TRANSACTION_NET_AMOUNT") || h.includes("AMOUNT"));
+
+            extratoMP = rows.slice(headerIdx + 1)
+                .filter(r => r && r[idxDesc] && r[idxVal] !== undefined && String(r[idxVal]).trim() !== "")
+                .map((r, i) => {
+                    const valor = parseValorContabil(r[idxVal]);
+                    return {
+                        uid: i,
+                        data: parseDataMP(r[idxData]),
+                        descricao: String(r[idxDesc] || "").trim(),
+                        ref: idxRef !== -1 ? String(r[idxRef] || "") : "",
+                        valor: valor
+                    };
+                });
+
+            renderizarTabelaMP();
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function conciliarItemMP(item) {
+        const valorAbs = Math.abs(item.valor);
+        const isEntrada = item.valor >= 0;
+        const tipoEsperado = isEntrada ? "Receita" : "Despesa";
+
+        const candidatos = registros.filter(r => {
+            if (isRegistroConfig(r)) return false;
+            const tipoR = r.tipo || "Despesa";
+            if (tipoR !== tipoEsperado) return false;
+            const valR = parseFloat(r.valor) || 0;
+            return Math.abs(valR - valorAbs) < 0.02;
+        });
+
+        if (candidatos.length === 0) {
+            return { status: "NOVO", match: null };
+        }
+
+        const pagoMatch = candidatos.find(r => r.status === "Pago");
+        if (pagoMatch) {
+            return { status: "BATIDO", match: pagoMatch };
+        }
+
+        return { status: "PENDENTE", match: candidatos[0] };
+    }
+
+    function renderizarTabelaMP() {
+        const tbody = document.getElementById("mpCorpoTabela");
+        const busca = (document.getElementById("mpBusca").value || "").toLowerCase();
+        const filtro = document.getElementById("mpFiltroTipo").value;
+        tbody.innerHTML = "";
+
+        const balanceBox = document.getElementById("mpAuditBalances");
+        if (extratoMP.length > 0) {
+            balanceBox.style.display = "grid";
+            document.getElementById("auditBancoSaldo").innerText = finalBalanceMP !== null ? formatarMoeda(finalBalanceMP) : "—";
+            document.getElementById("auditAppSaldo").innerText = formatarMoeda(ultimoSaldoApp);
+
+            const elDiff = document.getElementById("auditDiffSaldo");
+            if (finalBalanceMP !== null) {
+                const diff = finalBalanceMP - ultimoSaldoApp;
+                elDiff.innerText = Math.abs(diff) < 0.01 ? "✓ R$ 0,00" : formatarMoeda(diff);
+                elDiff.style.color = Math.abs(diff) < 0.01 ? "var(--mint)" : "var(--gold)";
+            } else {
+                elDiff.innerText = "—";
+            }
+        } else {
+            balanceBox.style.display = "none";
+        }
+
+        let qtdBatidos = 0;
+        let qtdPendentes = 0;
+        let qtdNovos = 0;
+
+        const conciliados = extratoMP.map(item => {
+            const c = conciliarItemMP(item);
+            if (c.status === "BATIDO") qtdBatidos++;
+            else if (c.status === "PENDENTE") qtdPendentes++;
+            else qtdNovos++;
+            return { ...item, audit: c };
+        });
+
+        document.getElementById("auditCounts").innerHTML =
+            `<span style="color:var(--mint);">✓ ${qtdBatidos}</span> • ` +
+            `<span style="color:var(--gold);">⏳ ${qtdPendentes}</span> • ` +
+            `<span style="color:var(--lally-accent);">+ ${qtdNovos}</span>`;
+
+        const filtrados = conciliados.filter(item => {
+            const bateBusca = item.descricao.toLowerCase().includes(busca) || item.ref.includes(busca);
+            const bateTipo = filtro === "TODOS"
+                || (filtro === "DIVERGENTE" && item.audit.status !== "BATIDO")
+                || (filtro === "BATIDO" && item.audit.status === "BATIDO")
+                || (filtro === "ENTRADA" && item.valor > 0)
+                || (filtro === "SAIDA" && item.valor < 0)
+                || (filtro === "REND" && item.descricao.toLowerCase().includes("rendimento"));
+            return bateBusca && bateTipo;
+        });
+
+        const totalEnt = filtrados.filter(i => i.valor > 0).reduce((a, b) => a + b.valor, 0);
+        const totalSai = filtrados.filter(i => i.valor < 0).reduce((a, b) => a + Math.abs(b.valor), 0);
+
+        document.getElementById("mpResumo").innerHTML =
+            `Exibindo <strong>${filtrados.length}</strong> de ${extratoMP.length} linha(s) • ` +
+            `<span style="color: var(--mint);">Entradas: ${formatarMoeda(totalEnt)}</span> • ` +
+            `<span style="color: var(--crimson);">Saídas: ${formatarMoeda(totalSai)}</span>`;
+
+        filtrados.forEach(item => {
+            const tr = document.createElement("tr");
+            const cor = item.valor >= 0 ? "var(--mint)" : "var(--crimson)";
+
+            let badgeHtml = "";
+            let acaoHtml = "";
+
+            if (item.audit.status === "BATIDO") {
+                badgeHtml = `<span class="prazo-badge prazo-verde">✓ Batido no app</span>`;
+                acaoHtml = `<span style="font-size:11.5px; color:var(--text-muted);">${escaparHtml(item.audit.match.descricao)}</span>`;
+            } else if (item.audit.status === "PENDENTE") {
+                badgeHtml = `<span class="prazo-badge prazo-amarelo">⚠️ Pendente no app</span>`;
+                acaoHtml = `<button type="button" class="btn-warning" style="padding: 5px 10px; font-size: 11.5px;" onclick="darBaixaPeloExtrato(${item.audit.match.id})">✓ Dar Baixa</button>`;
+            } else {
+                badgeHtml = `<span class="prazo-badge prazo-neutro">➕ Não existe no app</span>`;
+                acaoHtml = `<button type="button" class="btn-entrada" style="padding: 5px 10px; font-size: 11.5px;" onclick="importarLinhaMP(${item.uid})">+ Importar</button>`;
+            }
+
+            tr.innerHTML = `
+                <td style="white-space: nowrap;">${formatarDataCurta(item.data)}</td>
+                <td style="text-align: left;">${escaparHtml(item.descricao)}</td>
+                <td style="font-weight: 700; color: ${cor}; white-space: nowrap;">${formatarMoeda(item.valor)}</td>
+                <td>${badgeHtml}</td>
+                <td>${acaoHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function darBaixaPeloExtrato(id) {
+        const index = registros.findIndex(r => r.id === id);
+        if (index === -1) return;
+
+        registros[index].status = "Pago";
+        const { error } = await db
+            .from("lancamentos")
+            .update({ status: "Pago" })
+            .eq("id", id);
+
+        if (!error) {
+            renderizarTabela();
+            renderizarTabelaMP();
+        } else {
+            alert("Erro ao dar baixa no lançamento.");
+        }
+    }
+
+    async function importarLinhaMP(uid) {
+        const item = extratoMP.find(i => i.uid === uid);
+        if (!item) return;
+
+        const isEntrada = item.valor >= 0;
+        const novoItem = {
+            id: Date.now(),
+            fixa: false,
+            tipo: isEntrada ? "Receita" : "Despesa",
+            data: item.data,
+            vencimento: item.data,
+            descricao: item.descricao,
+            categoria: item.descricao.toLowerCase().includes("rendimento") ? "CDI" : "Mercado Pago",
+            pagou: "Lally",
+            divisao: "Pix",
+            valor: Math.abs(item.valor),
+            andrew_enviou: isEntrada,
+            status: "Pago"
+        };
+
+        const { error } = await db.from("lancamentos").insert([novoItem]);
+        if (!error) {
+            registros.push(novoItem);
+            atualizarFiltroMeses();
+            renderizarTabela();
+            renderizarTabelaMP();
+        } else {
+            alert("Erro ao importar lançamento.");
+        }
     }
 </script>
 
