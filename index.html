@@ -424,6 +424,38 @@
             border-color: var(--gold);
         }
 
+        .cofrinho-ret-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(244, 63, 94, 0.22);
+            font-size: 11.5px;
+            color: var(--crimson);
+            font-weight: 700;
+            flex-wrap: wrap;
+        }
+
+        .cofrinho-ret-input {
+            width: 88px;
+            background: var(--bg-body);
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            color: var(--crimson);
+            padding: 5px 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: right;
+            outline: none;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cofrinho-ret-input:focus {
+            border-color: var(--crimson);
+        }
+
         .saldo-cdi-row {
             display: flex;
             align-items: center;
@@ -854,6 +886,7 @@
             }
 
             .cofrinho-prev-input,
+            .cofrinho-ret-input,
             .saldo-cdi-input {
                 width: 100%;
                 font-size: 16px;
@@ -1390,6 +1423,10 @@
                     <span id="lblSaldoAnteriorCofrinho">+ Saldo anterior (R$)</span>
                     <input type="text" inputmode="decimal" id="inputSaldoAnteriorCofrinho" class="cofrinho-prev-input" value="0,00" onfocus="this.select()" onblur="salvarSaldoAnteriorCofrinho(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
                 </div>
+                <div class="cofrinho-ret-row" onclick="event.stopPropagation()">
+                    <span id="lblRetiradaCofrinho">- Retirada do cofrinho (R$)</span>
+                    <input type="text" inputmode="decimal" id="inputRetiradaCofrinho" class="cofrinho-ret-input" value="0,00" onfocus="this.select()" onblur="salvarRetiradaCofrinho(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
+                </div>
             </div>
         </div>
     </div>
@@ -1499,9 +1536,13 @@
     const TAXA_CDI_ANUAL = 14.65;
     const CONFIG_COFRINHO_ID = 1;
     const CONFIG_SALDO_CDI_ID = 2;
+    const CONFIG_COFRINHO_RETIRADA_ID = 3;
 
     let saldoAnteriorCofrinho = parseFloat(localStorage.getItem("lally_cofrinho_anterior")) || 0;
     document.getElementById("inputSaldoAnteriorCofrinho").value = saldoAnteriorCofrinho.toFixed(2).replace(".", ",");
+
+    let retiradaCofrinho = parseFloat(localStorage.getItem("lally_cofrinho_retirada")) || 0;
+    document.getElementById("inputRetiradaCofrinho").value = retiradaCofrinho.toFixed(2).replace(".", ",");
 
     let rendimentoSaldo = parseFloat(localStorage.getItem("lally_saldo_rendimento_cdi")) || 0;
     document.getElementById("inputRendimentoSaldo").value = rendimentoSaldo.toFixed(2).replace(".", ",");
@@ -1530,8 +1571,10 @@
         const idNum = Number(item.id);
         return idNum === CONFIG_COFRINHO_ID
             || idNum === CONFIG_SALDO_CDI_ID
+            || idNum === CONFIG_COFRINHO_RETIRADA_ID
             || item.tipo === "ConfigCofrinho"
-            || item.tipo === "ConfigSaldoCDI";
+            || item.tipo === "ConfigSaldoCDI"
+            || item.tipo === "ConfigCofrinhoRetirada";
     }
 
     function sincronizarConfigDaNuvem() {
@@ -1542,6 +1585,16 @@
             const input = document.getElementById("inputSaldoAnteriorCofrinho");
             if (input && document.activeElement !== input) {
                 input.value = saldoAnteriorCofrinho.toFixed(2).replace(".", ",");
+            }
+        }
+
+        const cfgRet = registros.find(r => Number(r.id) === CONFIG_COFRINHO_RETIRADA_ID || r.tipo === "ConfigCofrinhoRetirada");
+        if (cfgRet) {
+            retiradaCofrinho = parseFloat(cfgRet.valor) || 0;
+            localStorage.setItem("lally_cofrinho_retirada", String(retiradaCofrinho));
+            const inputRet = document.getElementById("inputRetiradaCofrinho");
+            if (inputRet && document.activeElement !== inputRet) {
+                inputRet.value = retiradaCofrinho.toFixed(2).replace(".", ",");
             }
         }
 
@@ -1580,6 +1633,44 @@
         };
 
         const idx = registros.findIndex(r => Number(r.id) === CONFIG_COFRINHO_ID || r.tipo === "ConfigCofrinho");
+        if (idx !== -1) {
+            registros[idx].valor = num;
+        } else {
+            registros.push(cfgPayload);
+        }
+
+        const { error } = await db
+            .from("lancamentos")
+            .upsert([cfgPayload], { onConflict: "id" });
+
+        if (!error) setStatus(t("statusSync"), "#34d399");
+        else setStatus(t("statusErrSave"), "#f43f5e");
+    }
+
+    async function salvarRetiradaCofrinho(input) {
+        const num = Math.abs(parseValorContabil(input.value));
+        retiradaCofrinho = num;
+        localStorage.setItem("lally_cofrinho_retirada", String(num));
+        input.value = num.toFixed(2).replace(".", ",");
+        renderizarTabela();
+
+        setStatus(t("statusSaving"), "#fbbf24");
+        const cfgPayload = {
+            id: CONFIG_COFRINHO_RETIRADA_ID,
+            fixa: false,
+            tipo: "ConfigCofrinhoRetirada",
+            data: "2000-01-01",
+            vencimento: "",
+            descricao: "Retirada Cofrinho",
+            categoria: "Config",
+            pagou: "Lally",
+            divisao: "Cofrinho115",
+            valor: num,
+            andrew_enviou: false,
+            status: "Pago"
+        };
+
+        const idx = registros.findIndex(r => Number(r.id) === CONFIG_COFRINHO_RETIRADA_ID || r.tipo === "ConfigCofrinhoRetirada");
         if (idx !== -1) {
             registros[idx].valor = num;
         } else {
@@ -1753,11 +1844,12 @@
             subTudoPago: "Todas as contas quitadas! ✦",
             lblSaldo: "💰 Saldo",
             lblRendimentoSaldo: "+ Rendimento CDI (R$)",
-            subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai}`,
+            subSaldoPos: (ent, sai) => `Entrou ${ent} − saiu ${sai} (pagas + cofrinho).`,
             subSaldoNeg: (ent, sai) => `Saiu ${sai} vs. ${ent} que entrou.`,
             lblCofrinho: "🐷 Cofrinho 115%",
-            subCofrinho: (base, rend) => `Guardado no mês: ${base} • CDI: +${rend}`,
+            subCofrinho: (base, rend, ret) => `Guardado no mês: ${base} • CDI: +${rend}${ret ? ` • Retirado: -${ret}` : ""}`,
             lblSaldoAnteriorCofrinho: "+ Saldo anterior (R$)",
+            lblRetiradaCofrinho: "- Retirada do cofrinho (R$)",
             subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
             searchPlaceholder: "🔍 Buscar...",
             optMesTodos: "Mês: Todos",
@@ -1860,11 +1952,12 @@
             subTudoPago: "All bills paid! ✦",
             lblSaldo: "💰 Balance",
             lblRendimentoSaldo: "+ CDI Yield (R$)",
-            subSaldoPos: (ent, sai) => `In ${ent} − out ${sai}`,
+            subSaldoPos: (ent, sai) => `In ${ent} − out ${sai} (paid + stash).`,
             subSaldoNeg: (ent, sai) => `Out ${sai} vs. ${ent} in.`,
             lblCofrinho: "🐷 115% Stash",
-            subCofrinho: (base, rend) => `Saved this month: ${base} • CDI: +${rend}`,
+            subCofrinho: (base, rend, ret) => `Saved this month: ${base} • CDI: +${rend}${ret ? ` • Withdrawn: -${ret}` : ""}`,
             lblSaldoAnteriorCofrinho: "+ Prior balance (R$)",
+            lblRetiradaCofrinho: "- Withdrawal from stash (R$)",
             subCdiLinha: (rend, total) => `+${rend} • Total: ${total}`,
             searchPlaceholder: "🔍 Search...",
             optMesTodos: "Month: All",
@@ -2007,6 +2100,7 @@
         document.getElementById("lblRendimentoSaldo").innerText = t("lblRendimentoSaldo");
         document.getElementById("lblCofrinho").innerText = t("lblCofrinho");
         document.getElementById("lblSaldoAnteriorCofrinho").innerText = t("lblSaldoAnteriorCofrinho");
+        document.getElementById("lblRetiradaCofrinho").innerText = t("lblRetiradaCofrinho");
         document.getElementById("campoBusca").placeholder = t("searchPlaceholder");
         document.getElementById("optModoTodos").innerText = t("optModoTodos");
         document.getElementById("optModoBoleto").innerText = t("optModoBoleto");
@@ -2067,7 +2161,7 @@
         const faltaPagar = totalMes - totalPago;
 
         const baseCdi = entradasCdiMes.reduce((acc, r) => acc + (parseFloat(r.valor) || 0), 0);
-        const totalCdi = entradasCdiMes.reduce((acc, r) => acc + calcularRendimentoCofrinho(r.valor, r.vencimento || r.data).total, 0) + saldoAnteriorCofrinho;
+        const totalCdi = entradasCdiMes.reduce((acc, r) => acc + calcularRendimentoCofrinho(r.valor, r.vencimento || r.data).total, 0) + saldoAnteriorCofrinho - retiradaCofrinho;
 
         const fixas = despesasMes.filter(r => r.fixa);
         const avulsas = despesasMes.filter(r => !r.fixa);
@@ -2127,8 +2221,8 @@
                     : `Até o momento, o Andrew já transferiu <strong>${formatarMoeda(totalEnviado)}</strong> (${faltaEnviar > 0.01 ? `faltam <strong>${formatarMoeda(faltaEnviar)}</strong>` : "envio 100% concluído"}) e restam <strong>${formatarMoeda(faltaPagar)}</strong> em aberto para pagamento.`)
             }${baseCdi > 0
                 ? (isEn
-                    ? ` Additionally, <strong>${formatarMoeda(baseCdi)}</strong> was saved in the 115% CDI stash (now at <strong>${formatarMoeda(totalCdi)}</strong> total).`
-                    : ` Além disso, <strong>${formatarMoeda(baseCdi)}</strong> foram guardados no cofrinho a 115% do CDI (saldo atualizado de <strong>${formatarMoeda(totalCdi)}</strong>).`)
+                    ? ` Additionally, <strong>${formatarMoeda(baseCdi)}</strong> was saved in the 115% CDI stash${retiradaCofrinho > 0 ? ` (${formatarMoeda(retiradaCofrinho)} withdrawn)` : ""} (now at <strong>${formatarMoeda(totalCdi)}</strong> total).`
+                    : ` Além disso, <strong>${formatarMoeda(baseCdi)}</strong> foram guardados no cofrinho a 115% do CDI${retiradaCofrinho > 0 ? ` (com retirada de ${formatarMoeda(retiradaCofrinho)})` : ""} (saldo atualizado de <strong>${formatarMoeda(totalCdi)}</strong>).`)
                 : ""
             }</p>
         </div>`;
@@ -2427,7 +2521,7 @@
         const totalSaidasCaixa = despesasPagas + guardadoCofrinhoMes;
         const saldoEmConta = (entradasDisponiveis - totalSaidasCaixa) + rendimentoSaldo;
         const rendimentoCofrinho = totalCofrinhoComCdi - guardadoCofrinhoMes;
-        const totalGeralCofrinho = totalCofrinhoComCdi + saldoAnteriorCofrinho;
+        const totalGeralCofrinho = totalCofrinhoComCdi + saldoAnteriorCofrinho - retiradaCofrinho;
 
         document.getElementById("totalContas").innerText = formatarMoeda(totalContas);
         document.getElementById("subTotalContas").innerText = t("subTotalContas")(qtdDespesas);
@@ -2458,8 +2552,14 @@
             document.getElementById("subSaldo").innerText = t("subSaldoPos")(formatarMoeda(entradasDisponiveis), formatarMoeda(totalSaidasCaixa));
         }
 
-        document.getElementById("totalCofrinho").innerText = formatarMoeda(totalGeralCofrinho);
-        document.getElementById("subCofrinho").innerText = t("subCofrinho")(formatarMoeda(guardadoCofrinhoMes), formatarMoeda(rendimentoCofrinho));
+        const elCofrinho = document.getElementById("totalCofrinho");
+        elCofrinho.innerText = formatarMoeda(totalGeralCofrinho);
+        elCofrinho.style.color = totalGeralCofrinho < -0.01 ? "var(--crimson)" : "var(--gold)";
+        document.getElementById("subCofrinho").innerText = t("subCofrinho")(
+            formatarMoeda(guardadoCofrinhoMes),
+            formatarMoeda(rendimentoCofrinho),
+            retiradaCofrinho > 0 ? formatarMoeda(retiradaCofrinho) : ""
+        );
     }
 
     function escaparHtml(str) {
